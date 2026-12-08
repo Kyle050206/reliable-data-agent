@@ -1,0 +1,81 @@
+version: 1
+currency: CNY
+
+# Aggregate each fact over the requested window and allowed dimensions
+# before applying a formula to the named inputs.
+filters:
+  valid_order: "o.order_status = 'paid' AND o.is_test_account = FALSE"
+  paid_channel: "c.channel_type = 'paid'"
+
+aggregates:
+  sessions:
+    source: fact_traffic
+    alias: t
+    date_column: date
+    expression_sql: "SUM(t.sessions)"
+  valid_orders:
+    source: fact_orders
+    alias: o
+    date_column: paid_date
+    filters: [valid_order]
+    expression_sql: "COUNT(DISTINCT o.order_id)"
+  valid_gmv:
+    source: fact_orders
+    alias: o
+    date_column: paid_date
+    filters: [valid_order]
+    expression_sql: "SUM(o.order_amount)"
+  paid_valid_gmv:
+    source: fact_orders
+    alias: o
+    date_column: paid_date
+    joins: ["JOIN dim_channel AS c ON o.channel_id = c.channel_id"]
+    filters: [valid_order, paid_channel]
+    expression_sql: "SUM(o.order_amount)"
+  ad_spend:
+    source: fact_ad_spend
+    alias: a
+    date_column: date
+    expression_sql: "SUM(a.ad_spend)"
+
+metrics:
+  gmv:
+    display_name: GMV
+    description: Gross value of valid paid orders.
+    grain: day
+    dimensions: [channel_id, region_id, category]
+    inputs: [valid_gmv]
+    unit: CNY
+    formula_sql: "valid_gmv"
+  traffic:
+    display_name: Traffic
+    description: Number of sessions.
+    grain: day
+    dimensions: [channel_id, region_id, category]
+    inputs: [sessions]
+    unit: sessions
+    formula_sql: "sessions"
+  cvr:
+    display_name: Conversion rate
+    description: Valid orders per session.
+    grain: day
+    dimensions: [channel_id, region_id, category]
+    inputs: [valid_orders, sessions]
+    unit: ratio
+    formula_sql: "valid_orders / NULLIF(sessions, 0)"
+  aov:
+    display_name: Average order value
+    description: GMV per valid order.
+    grain: day
+    dimensions: [channel_id, region_id, category]
+    inputs: [valid_gmv, valid_orders]
+    unit: CNY
+    formula_sql: "valid_gmv / NULLIF(valid_orders, 0)"
+  paid_roas:
+    display_name: Paid ROAS
+    description: Valid paid-channel GMV per unit of advertising spend.
+    grain: day
+    dimensions: [channel_id, region_id]
+    inputs: [paid_valid_gmv, ad_spend]
+    unit: ratio
+    formula_sql: "paid_valid_gmv / NULLIF(ad_spend, 0)"
