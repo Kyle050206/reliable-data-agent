@@ -11,10 +11,11 @@ from langgraph.types import Command
 from pydantic import ValidationError
 
 from src.agent.prompts import (
-    MAX_SQL_RETRIES, MAX_STEPS, DeterministicPlanner, PlannerAdapter, PlannerUnavailable, PlanStep, channel_ranking,
+    MAX_SQL_RETRIES, MAX_STEPS, DeterministicPlanner, ModelFailure, ModelPhase, PlannerAdapter,
+    PlannerUnavailable, PlanStep, channel_ranking, describe_model_failure,
 )
 from src.contracts.schemas import (
-    AgentState, Contributor, DiagnosisReport, EvidenceRecord, MetricDecomposition,
+    AgentState, Contributor, DiagnosisReport, EvidenceRecord, MetricDecomposition, MetricName,
     ReportStatus, ToolEvidence,
 )
 from src.monitoring.anomaly_detector import _metric_sql, detect_anomaly
@@ -27,6 +28,10 @@ from src.validation.evidence_checker import (
 )
 
 _AUTO_EVENT_VALUES = ("current_value", "monitoring_baseline", "delta_pct", "robust_z_score", "detector_status")
+
+
+class FallbackEvent(ModelFailure):
+    phase: ModelPhase
 
 
 def _base_report(state: AgentState, status: ReportStatus, summary: str) -> DiagnosisReport:
@@ -50,16 +55,61 @@ def _sql_failed(evidence: list[ToolEvidence]) -> bool:
     return bool(evidence and evidence[-1].tool_name == "safe_sql" and evidence[-1].execution_status == "error")
 
 
+def _direction(delta: float) -> str:
+    if delta > 0:
+        return "上升"
+    if delta < 0:
+        return "下降"
+    return "持平"
+
+
+def _qualitative_findings(
+    metric: MetricName, report: DiagnosisReport, ranking: ToolEvidence, spend: ToolEvidence | None,
+) -> str:
+    """Describe observed directions for the narrator without the report's numeric citations."""
+    lines = []
+    result = report.metric_decomposition
+    if result is None:
+        delta = ranking.summary_metrics.get("total_delta")
+        if type(delta) in (int, float):
+            lines.append(f"{metric} 相对合格历史基线{_direction(delta)}。")
+    else:
+        effects = {
+            "流量": result.traffic_effect, "转化率": result.cvr_effect, "客单价": result.aov_effect,
+        }
+        if result.total_delta != 0:
+            pick = min if result.total_delta < 0 else max
+            dominant, _ = pick(effects.items(), key=lambda factor: factor[1])
+            lines.append(f"成交额{_direction(result.total_delta)}的主导贡献因素为{dominant}。")
+        for sign, condition in (("正向", 1), ("负向", -1)):
+            factors = [name for name, effect in effects.items() if effect * condition > 0]
+            if factors:
+                lines.append(f"{'和'.join(factors)}的贡献方向为{sign}。")
+
+    if report.top_contributors:
+        leader = report.top_contributors[0]
+        lines.append(f"{leader.segment} 排在细分项贡献首位。")
+        if leader.is_significant and ranking.summary_metrics.get("significance_target") == "traffic_share":
+            lines.append(f"{leader.segment} 的访问占比（traffic_share）差异通过显著性检验。")
+    if spend is not None:
+        spend_delta = spend.summary_metrics.get("ad_spend_delta")
+        if type(spend_delta) in (int, float):
+            lines.append(f"{spend.parameters['channel_id']} 的广告花费{_direction(spend_delta)}。")
+    return "\n".join(lines)
+
+
 class DiagnosisNodes:
     """Use one database, one injected planner, and the frozen graph state."""
 
     def __init__(
         self, db_path: str | PathLike[str], planner: PlannerAdapter, *, as_of: datetime | None = None,
+        fallback_events: list[FallbackEvent] | None = None,
     ) -> None:
         self.db_path = db_path
         self.planner = planner
         self.as_of = as_of
         self.sql = SafeSQLExecutor(db_path)
+        self.fallback_events = fallback_events
 
     def dq_gate(self, state: AgentState) -> dict[str, object]:
         result = run_dq_gate(self.db_path, state["request"].target_date, as_of=self.as_of)
@@ -237,10 +287,13 @@ class DiagnosisNodes:
             "evidence_list": evidence,
         })
         findings = render_findings(report)
+        qualitative_findings = _qualitative_findings(state["request"].metric_name, report, ranking, spend)
         try:
-            narrative = self.planner.compose(findings)
-        except (PlannerUnavailable, ValidationError):
-            narrative = DeterministicPlanner().compose(findings)
+            narrative = self.planner.compose(qualitative_findings)
+        except (PlannerUnavailable, ValidationError) as error:
+            narrative = DeterministicPlanner().compose(qualitative_findings)
+            if self.fallback_events is not None:
+                self.fallback_events.append({"phase": "synthesize", **describe_model_failure(error)})
         summary = f"{narrative.executive_summary}\n{findings}".strip()
         return {"evidence_store": evidence, "draft_report": report.model_copy(update={
             "executive_summary": summary, "unverified_hypotheses": narrative.unverified_hypotheses,

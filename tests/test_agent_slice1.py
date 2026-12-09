@@ -3,17 +3,22 @@
 from io import BytesIO
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from urllib.error import HTTPError
 from urllib.request import Request
 
 import pytest
 
 from data.generate_data import ORDER_DELAY_DATE, REPLAY_DB, TRAFFIC_DROP_DATE, generate_fixtures
-from src.agent import nodes, prompts
+from src.agent import graph, nodes, prompts
 from src.agent.graph import build_graph, render_markdown, run_diagnosis
 from src.agent.prompts import MAX_STEPS, DeterministicPlanner, OpenAICompatiblePlanner, PlanStep, ReportNarrative
 from src.contracts.schemas import AgentState, DiagnosisReport, DiagnosisRequest
 from src.monitoring.anomaly_detector import detect_anomaly
 from src.validation.evidence_checker import validate_diagnosis_report
+
+FIXTURE_KEY = "offline-fixture"
+MODEL_ENDPOINT = "https://model.invalid/v1"
 
 
 @pytest.fixture(scope="module")
@@ -182,41 +187,208 @@ def test_bad_model_narration_downgrades_the_report(replay_db: Path, alert_reques
     assert any("Quantitative prose" in error for error in state["validation_errors"])
 
 
-def test_openai_compatible_adapter_plans_and_composes_with_mocked_transport(
-    replay_db: Path, alert_request: DiagnosisRequest, monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def _mock_model(
+    monkeypatch: pytest.MonkeyPatch, *, model: str = "gpt-6-luna", repair_sql: bool = False,
+    failure: str | None = None,
+) -> list[dict]:
     calls = []
 
     def fake_http(request: Request, *, timeout: float) -> BytesIO:
-        assert request.full_url == "https://model.invalid/v1/chat/completions"
-        assert request.get_header("Authorization") == "Bearer offline-fixture"
+        assert request.full_url == f"{MODEL_ENDPOINT}/chat/completions"
+        assert request.get_header("Authorization") == f"Bearer {FIXTURE_KEY}"
         assert timeout == 20
         body = json.loads(request.data)
-        assert body["model"] == "demo-model"
+        assert body["model"] == model
         assert body["response_format"] == {"type": "json_object"}
         payload = json.loads(body["messages"][1]["content"])
         calls.append(payload)
-        if "verified_findings" in payload:
-            assert "traffic_share" in payload["verified_findings"]
+        number = len(calls)
+        if "qualitative_findings" in payload:
+            facts = payload["qualitative_findings"]
+            assert set(payload) == {"qualitative_findings"}
+            assert "成交额下降的主导贡献因素为流量" in facts
+            assert "转化率和客单价的贡献方向为正向" in facts
+            assert "paid_feed 的广告花费下降" in facts
+            assert "traffic_share" in facts
+            assert not any(character.isdigit() for character in facts)
+            if failure == "synthesize_http":
+                raise HTTPError(request.full_url, 503, f"Authorization: Bearer {FIXTURE_KEY}", None, None)
             output = {"executive_summary": "流量变动与成交额变动同时出现。", "unverified_hypotheses": ["核查投放日志。"]}
+            if failure == "synthesize_schema":
+                output = {"executive_summary": FIXTURE_KEY}
+            if failure == "synthesize_quantitative":
+                output["executive_summary"] = "与前 6 个合格周二相比，成交额下降。"
         else:
             steps = payload["steps_already_taken"]
             if not steps:
-                output = {"tool": "shapley"}
+                output = {"tool": "unknown", "sql": FIXTURE_KEY} if failure == "plan_schema" else {"tool": "shapley"}
             elif steps == ["shapley"]:
                 output = {"tool": "rank_dimension", "dimension": "channel_id"}
             elif steps == ["shapley", "rank_dimension"]:
                 assert payload["leading_channel"] == "paid_feed"
+                query = f"SELEC '{FIXTURE_KEY}'" if repair_sql else payload["ad_spend_query"]
+                output = {"tool": "ad_spend", "sql": query}
+            elif repair_sql and payload["last_error"]:
+                assert payload["remaining_sql_retries"] == 3
                 output = {"tool": "ad_spend", "sql": payload["ad_spend_query"]}
             else:
                 output = {"tool": "finish"}
-        return BytesIO(json.dumps({"choices": [{"message": {"content": json.dumps(output)}}]}).encode())
+        return BytesIO(json.dumps({
+            "choices": [{"message": {"content": json.dumps(output)}}],
+            "usage": {
+                "prompt_tokens": 100 + number,
+                "completion_tokens": 10 + number,
+                "total_tokens": 110 + number * 2,
+                "prompt_tokens_details": {"cached_tokens": number * 2},
+            },
+        }).encode())
 
     monkeypatch.setattr(prompts, "urlopen", fake_http)
+    return calls
+
+
+def test_openai_compatible_adapter_plans_and_composes_with_mocked_transport(
+    replay_db: Path, alert_request: DiagnosisRequest, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _mock_model(monkeypatch, model="demo-model")
     planner = OpenAICompatiblePlanner(
-        model="demo-model", api_key="offline-fixture", base_url="https://model.invalid/v1",
+        model="demo-model", api_key=FIXTURE_KEY, base_url=MODEL_ENDPOINT,
     )
     report = run_diagnosis(replay_db, alert_request, planner=planner)
     assert report.status == "completed" and report.validation_passed
     assert len(calls) == 5
     assert report.unverified_hypotheses == ["核查投放日志。"]
+
+
+@pytest.fixture
+def cli_args(
+    replay_db: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> list[str]:
+    monkeypatch.setattr(graph, "REPORTS_ROOT", tmp_path / ".cache" / "datapilot" / "reports")
+    monkeypatch.setattr(graph, "os", SimpleNamespace(environ={
+        "OPENAI_API_KEY": FIXTURE_KEY, "OPENAI_BASE_URL": MODEL_ENDPOINT,
+    }))
+    return ["--db", str(replay_db), "--metric", "gmv", "--llm-model", "gpt-6-luna"]
+
+
+def _read_saved_run(directory: Path) -> tuple[DiagnosisReport, dict]:
+    assert {item.name for item in directory.iterdir()} == {"report.json", "report.md", "trace.json"}
+    for path in directory.iterdir():
+        content = path.read_text(encoding="utf-8")
+        assert FIXTURE_KEY not in content and "Authorization" not in content
+    report = DiagnosisReport.model_validate_json((directory / "report.json").read_text(encoding="utf-8"))
+    trace = json.loads((directory / "trace.json").read_text(encoding="utf-8"))
+    assert trace["status"] == report.status
+    assert trace["validation_passed"] is report.validation_passed
+    assert trace["elapsed_seconds"] >= 0
+    return report, trace
+
+
+def test_day_50_cli_saves_usage_report_and_tool_retries(
+    cli_args: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    calls = _mock_model(monkeypatch, repair_sql=True)
+    graph.main([*cli_args, "--date", TRAFFIC_DROP_DATE.isoformat(), "--auto"])
+
+    directory, = graph.REPORTS_ROOT.iterdir()
+    report, trace = _read_saved_run(directory)
+    assert report.status == "completed" and report.validation_passed
+    assert (directory / "report.md").read_text(encoding="utf-8").startswith("# DataPilot 诊断报告")
+    assert TRAFFIC_DROP_DATE.isoformat() in directory.name and "gpt-6-luna" in directory.name
+    assert len(calls) == trace["llm_call_count"] == trace["usage_reported_call_count"] == 6
+    assert trace["prompt_tokens"] == 621
+    assert trace["completion_tokens"] == 81
+    assert trace["total_tokens"] == 702
+    assert trace["cached_tokens"] == 42
+    assert [item["phase"] for item in trace["llm_calls"]] == ["plan"] * 5 + ["synthesize"]
+    assert all(item["success"] and item["elapsed_seconds"] >= 0 for item in trace["llm_calls"])
+    assert trace["sql_retry_count"] == 1 and trace["validation_errors"] == []
+    first, retry = [item for item in trace["tool_calls"] if item["tool_name"] == "safe_sql"]
+    assert first["is_retry"] is False and first["execution_status"] == "error"
+    assert retry["is_retry"] is True and retry["execution_status"] == "success"
+    assert retry["parameters"]["channel_id"] == "paid_feed"
+    assert trace["fallback_used"] is False and trace["fallback_events"] == []
+    assert report.metric_decomposition.total_delta == -9238.0
+    assert f"[{report.metric_decomposition.evidence_id}]" in report.executive_summary
+    summary = capsys.readouterr().out
+    assert str(directory.resolve()) in summary
+    assert "621 / 81 / 702" in summary
+    assert "SQL 重试 1 次" in summary
+    assert FIXTURE_KEY not in summary and "Authorization" not in summary
+
+
+@pytest.mark.parametrize(
+    ("failure", "call_error", "fallback_error", "expected_total", "reported_count"),
+    [
+        ("synthesize_schema", "ValidationError", "ValidationError", 580, 5),
+        ("synthesize_http", "HTTPError", "PlannerUnavailable", 460, 4),
+    ],
+)
+def test_day_50_cli_reports_actual_synthesis_fallback(
+    cli_args: list[str], monkeypatch: pytest.MonkeyPatch, failure: str, call_error: str,
+    fallback_error: str, expected_total: int, reported_count: int,
+) -> None:
+    _mock_model(monkeypatch, failure=failure)
+    graph.main([*cli_args, "--date", TRAFFIC_DROP_DATE.isoformat(), "--auto"])
+
+    directory, = graph.REPORTS_ROOT.iterdir()
+    report, trace = _read_saved_run(directory)
+    assert report.status == "completed" and report.validation_passed
+    assert trace["llm_call_count"] == 5 and trace["usage_reported_call_count"] == reported_count
+    assert trace["total_tokens"] == expected_total
+    assert trace["fallback_used"] is True
+    event, = trace["fallback_events"]
+    assert event["phase"] == "synthesize" and event["exception_type"] == fallback_error
+    assert event["reason"]
+    last_call = trace["llm_calls"][-1]
+    assert last_call["success"] is False and last_call["phase"] == "synthesize"
+    assert last_call["error"]["exception_type"] == call_error
+
+
+def test_failed_planning_is_visible_without_counting_it_as_a_fallback(
+    cli_args: list[str], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _mock_model(monkeypatch, failure="plan_schema")
+    graph.main([*cli_args, "--date", TRAFFIC_DROP_DATE.isoformat(), "--auto"])
+    directory, = graph.REPORTS_ROOT.iterdir()
+    report, trace = _read_saved_run(directory)
+    assert report.status == "insufficient_evidence"
+    assert trace["llm_call_count"] == 1 and trace["llm_calls"][0]["success"] is False
+    assert trace["llm_calls"][0]["phase"] == "plan"
+    assert trace["fallback_used"] is False and trace["fallback_events"] == []
+
+
+def test_model_quantitative_prose_still_fails_the_final_evidence_gate(
+    cli_args: list[str], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _mock_model(monkeypatch, failure="synthesize_quantitative")
+    graph.main([*cli_args, "--date", TRAFFIC_DROP_DATE.isoformat(), "--auto"])
+    directory, = graph.REPORTS_ROOT.iterdir()
+    report, trace = _read_saved_run(directory)
+    assert report.status == "insufficient_evidence" and not report.validation_passed
+    assert trace["validation_errors"] == ["Quantitative prose must come from verified evidence."]
+    assert trace["llm_calls"][-1]["phase"] == "synthesize" and trace["llm_calls"][-1]["success"] is True
+    assert trace["fallback_used"] is False
+    assert report.metric_decomposition is None and report.top_contributors == []
+
+
+def test_day_80_cli_saves_independent_runs_with_zero_calls(
+    cli_args: list[str], capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = [*cli_args, "--date", ORDER_DELAY_DATE.isoformat(), "--format", "json"]
+    for _ in range(2):
+        graph.main(args)
+        capture = capsys.readouterr()
+        assert json.loads(capture.out)["status"] == "halted_dq_issue"
+        assert "LLM 调用 0 次" in capture.err
+
+    directories = list(graph.REPORTS_ROOT.iterdir())
+    assert len(directories) == 2
+    for directory in directories:
+        report, trace = _read_saved_run(directory)
+        assert report.status == "halted_dq_issue" and report.validation_passed
+        assert trace["trigger_source"] == "manual_query"
+        assert trace["llm_call_count"] == trace["total_tokens"] == trace["sql_retry_count"] == 0
+        assert trace["prompt_tokens"] == trace["completion_tokens"] == 0
+        assert trace["llm_calls"] == [] and trace["fallback_used"] is False
+        assert [item["tool_name"] for item in trace["tool_calls"]] == ["dq_gate"]
