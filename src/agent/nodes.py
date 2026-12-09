@@ -1,0 +1,260 @@
+"""LangGraph nodes for a bounded, evidence-first DataPilot diagnosis."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from os import PathLike
+from typing import Literal
+
+import duckdb
+from langgraph.types import Command
+from pydantic import ValidationError
+
+from src.agent.prompts import (
+    MAX_SQL_RETRIES, MAX_STEPS, DeterministicPlanner, PlannerAdapter, PlannerUnavailable, PlanStep, channel_ranking,
+)
+from src.contracts.schemas import (
+    AgentState, Contributor, DiagnosisReport, EvidenceRecord, MetricDecomposition,
+    ReportStatus, ToolEvidence,
+)
+from src.monitoring.anomaly_detector import _metric_sql, detect_anomaly
+from src.monitoring.dq_checks import _load_metric_registry, build_dq_evidence, run_dq_gate
+from src.semantic.retriever import SemanticRetriever
+from src.tools.attribution import decompose_gmv_shapley, rank_dimension_contribution
+from src.tools.sql_executor import SafeSQLExecutor, _bounded_select
+from src.validation.evidence_checker import (
+    ad_spend_sql, render_findings, summarize_ad_spend, validate_diagnosis_report,
+)
+
+_AUTO_EVENT_VALUES = ("current_value", "monitoring_baseline", "delta_pct", "robust_z_score", "detector_status")
+
+
+def _base_report(state: AgentState, status: ReportStatus, summary: str) -> DiagnosisReport:
+    request = state["request"]
+    return DiagnosisReport(
+        request_id=request.request_id,
+        event_id=request.anomaly_event.event_id if request.anomaly_event else None,
+        status=status,
+        dq_summary=state["dq_summary"],
+        executive_summary=summary,
+        confidence_level="medium" if status == "completed" else "low",
+        evidence_list=state["evidence_store"],
+        unverified_hypotheses=(
+            ["核查缺失证据及相关业务记录。"] if status in ("completed", "insufficient_evidence") else []
+        ),
+        validation_passed=False,
+    )
+
+
+def _sql_failed(evidence: list[ToolEvidence]) -> bool:
+    return bool(evidence and evidence[-1].tool_name == "safe_sql" and evidence[-1].execution_status == "error")
+
+
+class DiagnosisNodes:
+    """Use one database, one injected planner, and the frozen graph state."""
+
+    def __init__(
+        self, db_path: str | PathLike[str], planner: PlannerAdapter, *, as_of: datetime | None = None,
+    ) -> None:
+        self.db_path = db_path
+        self.planner = planner
+        self.as_of = as_of
+        self.sql = SafeSQLExecutor(db_path)
+
+    def dq_gate(self, state: AgentState) -> dict[str, object]:
+        result = run_dq_gate(self.db_path, state["request"].target_date, as_of=self.as_of)
+        summary: EvidenceRecord = dict(result)
+        dq = build_dq_evidence(result)
+        source = dq.model_copy(update={
+            "summary_metrics": {**dq.summary_metrics, "dq_passed": int(result["dq_passed"])},
+            "preview_rows": [summary],
+        })
+        return {"dq_passed": result["dq_passed"], "dq_summary": summary, "evidence_store": [source]}
+
+    def halt_report(self, state: AgentState) -> dict[str, object]:
+        report = _base_report(state, "halted_dq_issue", "数据质量检查未通过，已停止后续诊断。")
+        findings = render_findings(report)
+        if findings:
+            report = report.model_copy(update={"executive_summary": f"{report.executive_summary}\n{findings}"})
+        return {"draft_report": report}
+
+    def load_semantic_context(self, state: AgentState) -> dict[str, object]:
+        request = state["request"]
+        context = SemanticRetriever().retrieve(request.user_question, metric_name=request.metric_name)
+        return {
+            "semantic_context": context, "plan_steps": [], "current_step": 0,
+            "sql_retry_count": 0, "last_error": None,
+        }
+
+    def _check_ad_spend(self, state: AgentState, action: PlanStep, step: int) -> ToolEvidence:
+        ranking = channel_ranking(state["evidence_store"])
+        if ranking is None:
+            raise ValueError("Rank the channels before requesting ad spend.")
+        channel = ranking.preview_rows[0]["segment"]
+        window = ranking.comparison_window
+        day = state["request"].target_date
+        history = window["baseline_dates"]
+        if not isinstance(channel, str) or not isinstance(history, list):
+            raise ValueError("Ad spend requires an observed channel and its comparison dates.")
+        days = [day, *history]
+        template = ad_spend_sql(len(history))
+        result = self.sql.execute(
+            action.sql or template, bindings=[channel, *days], evidence_id=f"ad-spend-{step}-{day}",
+            step_id=step, filters_applied={"channel_id": channel, "date": days},
+            comparison_window=window, unit="CNY",
+        )
+        result = result.model_copy(update={
+            "parameters": {**result.parameters, "purpose": "ad_spend", "channel_id": channel},
+        })
+        if result.execution_status == "error":
+            return result
+        expected, _ = _bounded_select(template)
+        if result.sql_query != expected:
+            return result.model_copy(update={
+                "summary_metrics": {"error_code": "sql_scope_mismatch"},
+                "preview_rows": [],
+                "execution_status": "error",
+                "error_message": "Use the supplied bound SQL for the aligned ad-spend comparison.",
+            })
+        return result.model_copy(update={
+            "summary_metrics": {**result.summary_metrics, **summarize_ad_spend(result)},
+        })
+
+    def _execute(self, state: AgentState, action: PlanStep, step: int) -> ToolEvidence:
+        request = state["request"]
+        if action.tool == "shapley":
+            if request.metric_name != "gmv":
+                raise ValueError("Shapley requires a GMV diagnosis.")
+            _, result = decompose_gmv_shapley(
+                self.db_path, request.target_date, as_of=self.as_of, step_id=step,
+            )
+            return result
+        if action.tool == "rank_dimension" and action.dimension is not None:
+            _, result = rank_dimension_contribution(
+                self.db_path, request.target_date, action.dimension, metric_name=request.metric_name,
+                test_traffic_share=request.metric_name in ("gmv", "traffic") and action.dimension == "channel_id",
+                as_of=self.as_of, step_id=step,
+            )
+            return result
+        return self._check_ad_spend(state, action, step)
+
+    def plan_and_execute(self, state: AgentState) -> Command[Literal["plan_and_execute", "synthesize_report"]]:
+        step = state["current_step"] + 1
+        retries = state["sql_retry_count"]
+        evidence = state["evidence_store"]
+        retrying = _sql_failed(evidence)
+        if step > MAX_STEPS or (retrying and retries >= MAX_SQL_RETRIES):
+            return Command(goto="synthesize_report")
+        try:
+            action = self.planner.plan(state)
+            if retrying and action.tool != "ad_spend":
+                raise ValueError("Repair the failed diagnostic SQL before choosing another tool.")
+            if action.tool == "finish":
+                return Command(goto="synthesize_report")
+            result = self._execute(state, action, step)
+        except (PlannerUnavailable, ValueError, duckdb.Error) as error:
+            return Command(update={"last_error": str(error)}, goto="synthesize_report")
+
+        retries += int(retrying)
+        update = {
+            "plan_steps": [*state["plan_steps"], action.tool],
+            "current_step": step,
+            "sql_retry_count": retries,
+            "evidence_store": [*evidence, result],
+            "last_error": result.error_message,
+        }
+        stop = step == MAX_STEPS or (
+            result.execution_status == "error" and (result.tool_name != "safe_sql" or retries == MAX_SQL_RETRIES)
+        )
+        return Command(update=update, goto="synthesize_report" if stop else "plan_and_execute")
+
+    def _monitor_evidence(self, state: AgentState) -> ToolEvidence | None:
+        request = state["request"]
+        detection = detect_anomaly(self.db_path, request.metric_name, request.target_date, as_of=self.as_of)
+        if detection.monitoring_baseline is None:
+            return None
+        event = request.anomaly_event
+        if event is not None and any(
+            getattr(detection, name) != getattr(event, name) for name in _AUTO_EVENT_VALUES
+        ):
+            return None
+        registry = _load_metric_registry()
+        query, binding_count = _metric_sql(registry, request.metric_name)
+        return ToolEvidence(
+            evidence_id=f"monitor-{request.metric_name}-{request.target_date}",
+            step_id=0,
+            tool_name="monitoring_baseline",
+            parameters={"metric": request.metric_name, "bindings_per_day": binding_count, "method": "same_weekday_median"},
+            sql_query=query,
+            filters_applied=state["semantic_context"]["filters"],
+            comparison_window={
+                "target_date": request.target_date, "baseline_dates": list(detection.history_dates),
+                "as_of": detection.dq_summary["as_of"],
+            },
+            unit=registry["metrics"][request.metric_name]["unit"],
+            summary_metrics={
+                "monitoring_baseline": detection.monitoring_baseline, "current_value": detection.current_value,
+                "robust_z_score": detection.robust_z_score, "delta_pct": detection.delta_pct,
+            },
+            execution_status="success",
+        )
+
+    def synthesize_report(self, state: AgentState) -> dict[str, object]:
+        evidence = state["evidence_store"]
+        if _sql_failed(evidence) and state["sql_retry_count"] >= MAX_SQL_RETRIES:
+            return {"draft_report": _base_report(state, "failed_max_retries", "诊断查询修正达到上限。")}
+
+        successful = [item for item in evidence if item.execution_status == "success"]
+        shapley = next((item for item in reversed(successful) if item.tool_name == "gmv_shapley"), None)
+        ranking = channel_ranking(successful) or next((
+            item for item in reversed(successful) if item.tool_name == "dimension_contribution"
+        ), None)
+        spend = next((item for item in successful if item.parameters.get("purpose") == "ad_spend"), None)
+        gmv = state["request"].metric_name == "gmv"
+        if ranking is None or (gmv and (shapley is None or spend is None)) or state.get("last_error"):
+            return {"draft_report": _base_report(state, "insufficient_evidence", "诊断证据不足，暂无法列出归因。")}
+
+        monitoring = self._monitor_evidence(state)
+        if monitoring is None and state["request"].anomaly_event is not None:
+            return {"draft_report": _base_report(state, "insufficient_evidence", "当前数据无法复核告警的监控口径。")}
+
+        decomposition = None if shapley is None else MetricDecomposition(
+            evidence_id=shapley.evidence_id,
+            **{key: shapley.summary_metrics[key] for key in MetricDecomposition.model_fields if key != "evidence_id"},
+        )
+        contributors = [
+            Contributor.model_validate({key: row[key] for key in Contributor.model_fields})
+            for row in ranking.preview_rows
+        ]
+        evidence = [*evidence, monitoring] if monitoring is not None else evidence
+        report = _base_report(state, "completed", "已整理诊断证据。").model_copy(update={
+            "monitoring_baseline": monitoring.summary_metrics["monitoring_baseline"] if monitoring else None,
+            "monitoring_baseline_evidence_id": monitoring.evidence_id if monitoring else None,
+            "attribution_baseline": decomposition.baseline_gmv if decomposition else None,
+            "attribution_baseline_evidence_id": decomposition.evidence_id if decomposition else None,
+            "metric_decomposition": decomposition,
+            "top_contributors": contributors,
+            "evidence_list": evidence,
+        })
+        findings = render_findings(report)
+        try:
+            narrative = self.planner.compose(findings)
+        except (PlannerUnavailable, ValidationError):
+            narrative = DeterministicPlanner().compose(findings)
+        summary = f"{narrative.executive_summary}\n{findings}".strip()
+        return {"evidence_store": evidence, "draft_report": report.model_copy(update={
+            "executive_summary": summary, "unverified_hypotheses": narrative.unverified_hypotheses,
+        })}
+
+    def validate_evidence(self, state: AgentState) -> dict[str, object]:
+        report = state["draft_report"]
+        if report is None:
+            raise RuntimeError("The diagnosis graph reached validation without a report.")
+        valid, errors = validate_diagnosis_report(report)
+        if not valid:
+            status = report.status if report.status == "halted_dq_issue" else "insufficient_evidence"
+            report = _base_report(state, status, "报告未通过证据核验。")
+        return {
+            "draft_report": report.model_copy(update={"validation_passed": valid}),
+            "validation_errors": errors,
+        }
