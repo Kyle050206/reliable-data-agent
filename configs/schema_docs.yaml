@@ -1,0 +1,134 @@
+version: 1
+
+tables:
+  fact_orders:
+    description: Order attempts and their payment outcomes.
+    grain: One row per order with one SKU.
+    fields:
+      order_id: Logical unique order identifier.
+      order_date: Local calendar date when the order was placed.
+      paid_date: Local payment date used by the valid-order metrics.
+      user_id: Synthetic customer identifier.
+      is_new_user: Whether the order belongs to a new customer.
+      channel_id: Acquisition channel key.
+      region_id: Order region key.
+      sku_id: Product key used to obtain the order category.
+      quantity: Number of units in the order.
+      order_amount: Total order amount in CNY, including quantity.
+      order_status: Payment or reversal status used by the valid-order filter.
+      is_test_account: Synthetic test-account flag used by the valid-order filter.
+  fact_traffic:
+    description: Observed sessions at day, channel, region and category grain.
+    grain: [date, channel_id, region_id, category]
+    fields:
+      date: Local session date.
+      channel_id: Acquisition channel key.
+      region_id: Session region key.
+      category: Product category assigned to the session cell.
+      sessions: Additive traffic measure.
+      uv: Distinct visitors within this cell only.
+  fact_ad_spend:
+    description: Campaign delivery and spend for paid channels.
+    grain: [date, channel_id, region_id]
+    fields:
+      date: Local delivery date.
+      channel_id: Paid acquisition channel key.
+      region_id: Delivery region key.
+      impressions: Number of ad displays.
+      clicks: Number of ad clicks.
+      ad_spend: Ad spend in CNY.
+  dim_channel:
+    description: Acquisition channel labels and paid-channel classification.
+    grain: [channel_id]
+    fields:
+      channel_id: Unique channel key.
+      channel_name: Display name.
+      channel_type: Paid or organic classification.
+  dim_region:
+    description: Region labels and market tiers.
+    grain: [region_id]
+    fields:
+      region_id: Unique region key.
+      region_name: Display name.
+      tier: Region tier.
+  dim_product:
+    description: Product attributes at SKU grain.
+    grain: [sku_id]
+    fields:
+      sku_id: Unique product key.
+      category: Product category shared by several SKUs.
+      unit_price: Catalogue unit price in CNY.
+      margin_rate: Product margin ratio.
+  metric_definitions:
+    description: Database mirror of the metric registry.
+    grain: [metric_name]
+    fields:
+      metric_name: Canonical metric identifier.
+      display_name: Metric display label.
+      formula_sql: Formula synchronized from configs/metrics.yaml.
+      grain: Registry metric grain.
+      description: Registry business description.
+
+metrics:
+  gmv:
+    terms: [销售额, 成交额, 交易额, 成交总额, gross merchandise value, revenue, sales]
+    tables: [fact_orders, fact_traffic, dim_channel, dim_region, dim_product]
+  traffic:
+    terms: [流量, 访问量, 访问次数, sessions, session volume, visits]
+    tables: [fact_traffic, dim_channel, dim_region]
+  cvr:
+    terms: [转化率, 下单率, conversion rate]
+    tables: [fact_orders, fact_traffic, dim_channel, dim_region, dim_product]
+  aov:
+    terms: [客单价, 每单金额, 平均订单金额, average order value]
+    tables: [fact_orders, dim_channel, dim_region, dim_product]
+  paid_roas:
+    terms: [roas, 广告回报, 广告投产比, 投放回报, 广告花费, return on ad spend, ad spend]
+    tables: [fact_ad_spend, fact_orders, dim_channel, dim_region]
+
+joins:
+  - name: order_channel
+    tables: [fact_orders, dim_channel]
+    keys: [channel_id]
+    cardinality: many_to_one
+  - name: order_region
+    tables: [fact_orders, dim_region]
+    keys: [region_id]
+    cardinality: many_to_one
+  - name: order_product
+    tables: [fact_orders, dim_product]
+    keys: [sku_id]
+    cardinality: many_to_one
+  - name: traffic_channel
+    tables: [fact_traffic, dim_channel]
+    keys: [channel_id]
+    cardinality: many_to_one
+  - name: traffic_region
+    tables: [fact_traffic, dim_region]
+    keys: [region_id]
+    cardinality: many_to_one
+  - name: spend_channel
+    tables: [fact_ad_spend, dim_channel]
+    keys: [channel_id]
+    cardinality: many_to_one
+  - name: spend_region
+    tables: [fact_ad_spend, dim_region]
+    keys: [region_id]
+    cardinality: many_to_one
+  - name: traffic_and_valid_orders
+    tables: [fact_traffic, fact_orders, dim_product]
+    keys: [date, channel_id, region_id, category]
+    strategy: >-
+      Apply the valid-order filter and map order category with dim_product.sku_id.
+      Use paid_date as the order date. Aggregate each fact to the requested common
+      grain and then align the aggregate cells. Use Traffic as the session spine,
+      with zero valid orders and zero GMV for healthy cells with no orders.
+  - name: paid_roas_preaggregate
+    tables: [fact_ad_spend, fact_orders, dim_channel]
+    keys: [date, channel_id, region_id]
+    strategy: >-
+      Filter valid orders to paid channels using dim_channel. Aggregate their GMV
+      by paid_date, channel_id and region_id. Aggregate ad spend separately by
+      date, channel_id and region_id. Left join revenue onto the spend keys and
+      retain spend with zero valid revenue. Treat missing spend as unavailable.
+      Apply the registry ratio after adding the aligned cells.
