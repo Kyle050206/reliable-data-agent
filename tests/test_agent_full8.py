@@ -13,7 +13,7 @@ import duckdb
 import pytest
 
 from data.generate_data import BASELINE_DB, SCENARIO_DATES, generate_fixtures
-from src.agent import prompts
+from src.agent import graph, prompts
 from src.agent.graph import build_graph, render_markdown, run_diagnosis
 from src.agent.prompts import MAX_STEPS, DeterministicPlanner, OpenAICompatiblePlanner, PlanStep
 from src.contracts.schemas import AgentState, DiagnosisReport, DiagnosisRequest, MetricName, ToolEvidence
@@ -213,3 +213,153 @@ def test_paid_roas_rejects_a_fabricated_factor(full_replay: Path) -> None:
     altered = report.model_copy(update={"evidence_list": [updated if item == paid else item for item in report.evidence_list]})
     valid, errors = validate_diagnosis_report(altered)
     assert not valid and any("do not match the aligned inputs" in error for error in errors)
+
+
+@pytest.mark.parametrize(("case", "metric", "auto", "prefix", "rejected", "extras"), [
+    ("S1", "gmv", True, [{"tool": "shapley"}, {"tool": "rank_dimension"}, {"tool": "rank_dimension", "dimension": "channel_id"}],
+     "ad_spend", {"diagnosis": "private test-only-format-key " + "explanation " * 50}),
+    ("S2", "cvr", False, [{"tool": "rank_dimension"}, {"tool": "rank_dimension", "dimension": "region_id"}],
+     "finish", {"diagnosis": "CVR investigation complete."}),
+    ("S3", "aov", True, [], "rank_dimension", {"metric": "aov", "target_date": "2026-11-07"}),
+    ("S4", "gmv", False, [{"tool": "shapley"}, {"tool": "rank_dimension"}],
+     "ad_spend", {"channels": ["social_kol", "paid_search"]}),
+    ("S5", "paid_roas", True, [{"tool": "rank_dimension"}], "finish", {"diagnosis": "The spend comparison is ready."}),
+])
+def test_real_planner_error_shapes_recover_in_the_same_step(
+    full_replay: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    case: str, metric: MetricName, auto: bool, prefix: list[dict[str, str]], rejected: str, extras: dict,
+) -> None:
+    monkeypatch.setattr(graph, "REPORTS_ROOT", tmp_path / "reports")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only-format-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://example.invalid/v1")
+    plan_attempts = []
+
+    def fake_http(request: Request, **_kwargs: object) -> BytesIO:
+        assert request.data is not None
+        body = json.loads(request.data)
+        payload = json.loads(body["messages"][-1]["content"])
+        if "qualitative_findings" in payload:
+            assert body["response_format"] == {"type": "json_object"}
+            reply = {"executive_summary": "已整理调查证据。", "unverified_hypotheses": ["核查业务记录。"]}
+        else:
+            response_format = body["response_format"]
+            assert response_format["type"] == "json_schema"
+            assert response_format["json_schema"]["strict"] is True
+            schema = response_format["json_schema"]["schema"]
+            assert schema == {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["tool", "dimension", "sql"],
+                "properties": {
+                    "tool": {"type": "string", "enum": ["shapley", "rank_dimension", "ad_spend", "finish"]},
+                    "dimension": {"type": ["string", "null"]},
+                    "sql": {"type": ["string", "null"]},
+                },
+            }
+            step = len(payload["steps_already_taken"])
+            plan_attempts.append(step)
+            if step < len(prefix):
+                reply = prefix[step]
+            elif step == len(prefix):
+                reply = {"tool": rejected}
+                correction = payload.get("format_correction")
+                if correction is None:
+                    reply = {**reply, **extras}
+                else:
+                    assert correction == {
+                        "allowed_fields": ["tool", "dimension", "sql"],
+                        "violations": [{"field": field, "code": "extra_forbidden"} for field in extras],
+                    }
+                    assert payload["remaining_sql_retries"] == 3
+                    assert "test-only-format-key" not in json.dumps(payload)
+            else:
+                reply = {"tool": "finish"}
+            reply = {"dimension": None, "sql": None, **reply}
+        return BytesIO(json.dumps({"choices": [{"message": {"content": json.dumps(reply)}}]}).encode())
+
+    monkeypatch.setattr(prompts, "urlopen", fake_http)
+    args = [
+        "--db", str(full_replay / "full8.duckdb"), "--date", SCENARIO_DATES[case].isoformat(),
+        "--metric", metric, "--llm-model", "gpt-6-luna",
+    ]
+    graph.main([*args, "--auto"] if auto else args)
+
+    (run,) = graph.REPORTS_ROOT.iterdir()
+    trace = json.loads((run / "trace.json").read_text())
+    report = DiagnosisReport.model_validate_json((run / "report.json").read_text())
+    summary = capsys.readouterr().out
+    assert report.status == "completed" and report.validation_passed
+    assert trace["format_retry_count"] == 1 and trace["sql_retry_count"] == 0 and not trace["fallback_used"]
+    assert plan_attempts.count(len(prefix)) == 2
+    (failure,) = trace["planner_validation_errors"]
+    assert failure["step_id"] == len(prefix) + 1
+    assert failure["retry_attempted"] and failure["recovered"]
+    assert failure["extra_fields"] == list(extras)
+    assert len(failure["rejected_action"]) <= graph._REJECTED_FRAGMENT_LIMIT
+    assert "test-only-format-key" not in json.dumps(trace) + summary
+    assert "格式重试 1 次" in summary and "规划格式错误 1 次" in summary
+    if case == "S1":
+        assert len(failure["rejected_action"]) == graph._REJECTED_FRAGMENT_LIMIT
+        assert "[redacted]" in failure["rejected_action"]
+        assert evidence_of(report, "safe_sql").parameters["channel_id"] == "paid_feed"
+    if case == "S4":
+        assert evidence_of(report, "safe_sql").parameters["channel_ids"] == ["social_kol", "paid_search"]
+
+
+def test_format_retry_budget_is_per_run_and_never_executes_a_rejected_action(
+    full_replay: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_http(request: Request, **_kwargs: object) -> BytesIO:
+        assert request.data is not None
+        payload = json.loads(json.loads(request.data)["messages"][-1]["content"])
+        step = len(payload["steps_already_taken"])
+        reply = {"tool": ("shapley", "rank_dimension", "ad_spend")[step]}
+        if "format_correction" not in payload:
+            reply["diagnosis"] = "Superfluous."
+        return BytesIO(json.dumps({"choices": [{"message": {"content": json.dumps(reply)}}]}).encode())
+
+    monkeypatch.setattr(prompts, "urlopen", fake_http)
+    planner = OpenAICompatiblePlanner(model="test", api_key="test-only", base_url="https://example.invalid/v1")
+    workflow = build_graph(full_replay / "full8.duckdb", planner=planner)
+    request = manual("gmv", SCENARIO_DATES["S1"])
+    output_keys = ["draft_report", "plan_steps", "sql_retry_count", "format_retry_count", "planner_validation_errors"]
+    for _ in range(2):
+        state = workflow.invoke({"request": request}, output_keys=output_keys)
+        report = state["draft_report"]
+        assert report.status == "insufficient_evidence" and report.validation_passed
+        assert state["plan_steps"] == ["shapley", "rank_dimension"]
+        assert state["format_retry_count"] == 2 and state["sql_retry_count"] == 0
+        assert [item["step_id"] for item in state["planner_validation_errors"]] == [1, 2, 3]
+        assert [item["recovered"] for item in state["planner_validation_errors"]] == [True, True, False]
+        assert not state["planner_validation_errors"][-1]["retry_attempted"]
+
+
+def test_explicit_json_mode_retains_validation_for_a_malformed_response(
+    full_replay: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_http(request: Request, **_kwargs: object) -> BytesIO:
+        assert request.data is not None
+        body = json.loads(request.data)
+        assert body["response_format"] == {"type": "json_object"}
+        payload = json.loads(body["messages"][-1]["content"])
+        if "qualitative_findings" in payload:
+            answer = json.dumps({"executive_summary": "已整理调查证据。", "unverified_hypotheses": ["核查业务记录。"]})
+        elif payload["steps_already_taken"]:
+            answer = '{"tool":"finish"}'
+        elif "format_correction" in payload:
+            assert payload["format_correction"]["violations"] == [{"field": "$", "code": "json_invalid"}]
+            answer = '{"tool":"rank_dimension"}'
+        else:
+            answer = '{"tool":'
+        return BytesIO(json.dumps({"choices": [{"message": {"content": answer}}]}).encode())
+
+    monkeypatch.setattr(prompts, "urlopen", fake_http)
+    planner = OpenAICompatiblePlanner(model="test", api_key="test-only", strict_plan_schema=False)
+    state = build_graph(full_replay / "full8.duckdb", planner=planner).invoke(
+        {"request": manual("aov", SCENARIO_DATES["S3"])},
+        output_keys=["draft_report", "format_retry_count", "planner_validation_errors"],
+    )
+    assert state["draft_report"].status == "completed" and state["draft_report"].validation_passed
+    assert state["format_retry_count"] == 1
+    (event,) = state["planner_validation_errors"]
+    assert event["recovered"] and event["rejected_action"] is None

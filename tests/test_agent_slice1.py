@@ -199,11 +199,11 @@ def _mock_model(
         assert timeout == 20
         body = json.loads(request.data)
         assert body["model"] == model
-        assert body["response_format"] == {"type": "json_object"}
         payload = json.loads(body["messages"][1]["content"])
         calls.append(payload)
         number = len(calls)
         if "qualitative_findings" in payload:
+            assert body["response_format"] == {"type": "json_object"}
             facts = payload["qualitative_findings"]
             assert set(payload) == {"qualitative_findings"}
             assert "成交额下降的主导贡献因素为流量" in facts
@@ -220,6 +220,12 @@ def _mock_model(
                 output["executive_summary"] = f"与前 6 个合格周二相比，成交额下降。{FIXTURE_KEY}" + "待核查记录" * 60
                 output["unverified_hypotheses"] = [f"核查投放日志。Authorization: Bearer {FIXTURE_KEY}"]
         else:
+            response_format = body["response_format"]
+            assert response_format["type"] == "json_schema"
+            assert response_format["json_schema"]["strict"] is True
+            schema = response_format["json_schema"]["schema"]
+            assert schema["additionalProperties"] is False
+            assert set(schema["required"]) == {"tool", "dimension", "sql"}
             steps = payload["steps_already_taken"]
             if not steps:
                 output = {"tool": "unknown", "sql": FIXTURE_KEY} if failure == "plan_schema" else {"tool": "shapley"}
@@ -232,6 +238,8 @@ def _mock_model(
             elif repair_sql and payload["last_error"]:
                 assert payload["remaining_sql_retries"] == 3
                 output = {"tool": "ad_spend", "sql": payload["ad_spend_query"]}
+                if failure == "repair_format" and "format_correction" not in payload:
+                    output["channels"] = [payload["leading_channel"]]
             else:
                 output = {"tool": "finish"}
         return BytesIO(json.dumps({
@@ -304,6 +312,7 @@ def test_day_50_cli_saves_usage_report_and_tool_retries(
     assert [item["phase"] for item in trace["llm_calls"]] == ["plan"] * 5 + ["synthesize"]
     assert all(item["success"] and item["elapsed_seconds"] >= 0 for item in trace["llm_calls"])
     assert trace["sql_retry_count"] == 1 and trace["validation_errors"] == []
+    assert trace["format_retry_count"] == 0 and trace["planner_validation_errors"] == []
     first, retry = [item for item in trace["tool_calls"] if item["tool_name"] == "safe_sql"]
     assert first["is_retry"] is False and first["execution_status"] == "error"
     assert retry["is_retry"] is True and retry["execution_status"] == "success"
@@ -354,9 +363,32 @@ def test_failed_planning_is_visible_without_counting_it_as_a_fallback(
     directory, = graph.REPORTS_ROOT.iterdir()
     report, trace = _read_saved_run(directory)
     assert report.status == "insufficient_evidence"
-    assert trace["llm_call_count"] == 1 and trace["llm_calls"][0]["success"] is False
-    assert trace["llm_calls"][0]["phase"] == "plan"
+    assert trace["llm_call_count"] == 2
+    assert all(not item["success"] and item["phase"] == "plan" for item in trace["llm_calls"])
+    assert trace["format_retry_count"] == 1 and trace["sql_retry_count"] == 0
+    first, second = trace["planner_validation_errors"]
+    assert first["step_id"] == second["step_id"] == 1
+    assert (first["attempt"], second["attempt"]) == (1, 2)
+    assert first["retry_attempted"] and not first["recovered"] and not second["retry_attempted"]
+    assert all("[redacted]" in item["rejected_action"] for item in (first, second))
     assert trace["fallback_used"] is False and trace["fallback_events"] == []
+
+
+def test_format_correction_does_not_spend_the_sql_retry_budget(
+    cli_args: list[str], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _mock_model(monkeypatch, repair_sql=True, failure="repair_format")
+    graph.main([*cli_args, "--date", TRAFFIC_DROP_DATE.isoformat(), "--auto"])
+    directory, = graph.REPORTS_ROOT.iterdir()
+    report, trace = _read_saved_run(directory)
+    assert report.status == "completed" and report.validation_passed
+    assert len(calls) == 7
+    assert trace["format_retry_count"] == trace["sql_retry_count"] == 1
+    event, = trace["planner_validation_errors"]
+    assert event["recovered"] and event["extra_fields"] == ["channels"]
+    correction, = [call for call in calls if "format_correction" in call]
+    assert correction["last_error"] and correction["remaining_sql_retries"] == 3
+    assert correction["format_correction"]["allowed_fields"] == ["tool", "dimension", "sql"]
 
 
 def test_model_quantitative_prose_still_fails_the_final_evidence_gate(
@@ -397,4 +429,5 @@ def test_day_80_cli_saves_independent_runs_with_zero_calls(
         assert trace["llm_call_count"] == trace["total_tokens"] == trace["sql_retry_count"] == 0
         assert trace["prompt_tokens"] == trace["completion_tokens"] == 0
         assert trace["llm_calls"] == [] and trace["fallback_used"] is False
+        assert trace["format_retry_count"] == 0 and trace["planner_validation_errors"] == []
         assert [item["tool_name"] for item in trace["tool_calls"]] == ["dq_gate"]

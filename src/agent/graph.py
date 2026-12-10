@@ -17,18 +17,17 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from pydantic import JsonValue
 
-from src.agent.nodes import DiagnosisNodes, FallbackEvent, RejectedDraft
-from src.agent.prompts import TOKEN_FIELDS, DeterministicPlanner, ModelCall, OpenAICompatiblePlanner, PlannerAdapter
+from src.agent.nodes import DiagnosisNodes, FallbackEvent, PlanningState, RejectedDraft
+from src.agent.prompts import (
+    TOKEN_FIELDS, DeterministicPlanner, ModelCall, OpenAICompatiblePlanner, PlannerAdapter,
+    _REJECTED_FRAGMENT_LIMIT, _redact_json, _redact_text,
+)
 from src.contracts.schemas import AgentState, DiagnosisReport, DiagnosisRequest, EvidenceRecord, ToolEvidence
 from src.monitoring.anomaly_detector import detect_anomaly
 from src.monitoring.dq_checks import BUSINESS_TIME_ZONE
 
 REPORTS_ROOT = Path(".cache/datapilot/reports")
-_SECRET_FIELDS = {"authorization", "proxy-authorization", "openai_api_key"}
-_AUTH_HEADER = re.compile(r"(?i)\b(?:proxy-)?authorization\s*:[^\r\n]*")
-_REJECTED_FRAGMENT_LIMIT = 240
 
 
 def _after_dq(state: AgentState) -> Literal["load_semantic_context", "halt_report"]:
@@ -50,7 +49,7 @@ def build_graph(
     workflow.add_node("dq_gate", nodes.dq_gate)
     workflow.add_node("halt_report", nodes.halt_report)
     workflow.add_node("load_semantic_context", nodes.load_semantic_context)
-    workflow.add_node("plan_and_execute", nodes.plan_and_execute)
+    workflow.add_node("plan_and_execute", nodes.plan_and_execute, input_schema=PlanningState)
     workflow.add_node("synthesize_report", nodes.synthesize_report)
     workflow.add_node("validate_evidence", nodes.validate_evidence)
     workflow.add_edge(START, "dq_gate")
@@ -153,25 +152,6 @@ def _token_totals(calls: Sequence[ModelCall]) -> dict[str, int | None]:
     return totals
 
 
-def _redact_text(text: str, key: str | None) -> str:
-    if key:
-        text = text.replace(key, "[redacted]")
-    return _AUTH_HEADER.sub("[redacted header]", text)
-
-
-def _redact_json(value: JsonValue, key: str | None) -> JsonValue:
-    if isinstance(value, str):
-        return _redact_text(value, key)
-    if isinstance(value, dict):
-        return {
-            _redact_text(name, key): _redact_json(item, key)
-            for name, item in value.items() if name.casefold() not in _SECRET_FIELDS
-        }
-    if isinstance(value, list):
-        return [_redact_json(item, key) for item in value]
-    return value
-
-
 def _save_run(
     started_at: datetime, target_date: str, model: str, files: dict[str, str],
 ) -> Path:
@@ -232,10 +212,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     state = build_graph(
         args.db, planner=planner, fallback_events=fallback_events, rejected_drafts=rejected_drafts,
-    ).invoke({"request": request})
+    ).invoke(
+        {"request": request},
+        output_keys=[*AgentState.__annotations__, "format_retry_count", "planner_validation_errors"],
+    )
     elapsed = perf_counter() - started
     report = state["draft_report"]
     sql_retry_count = state.get("sql_retry_count", 0)
+    format_retry_count = state.get("format_retry_count", 0)
+    planner_validation_errors = state.get("planner_validation_errors", [])
     totals = _token_totals(llm_calls)
     usage_reported = sum(all(field in call["usage"] for field in TOKEN_FIELDS) for call in llm_calls)
     fallback_used = bool(fallback_events)
@@ -260,6 +245,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             for draft in rejected_drafts
         ],
         "sql_retry_count": sql_retry_count,
+        "format_retry_count": format_retry_count,
+        "planner_validation_errors": planner_validation_errors,
         "plan_steps": state.get("plan_steps", []),
         "tool_calls": _tool_calls(state["evidence_store"]),
         "last_error": state.get("last_error"),
@@ -283,7 +270,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         f"状态 {report.status} · 校验 {str(report.validation_passed).lower()} · 总耗时 {elapsed:.3f} 秒\n"
         f"LLM 调用 {len(llm_calls)} 次 · Token 输入 / 输出 / 合计 {token_counts} · 缓存 {cached} "
         f"· 完整用量 {usage_reported}/{len(llm_calls)} 次\n"
-        f"SQL 重试 {sql_retry_count} 次 · 本地回退 {str(fallback_used).lower()}"
+        f"SQL 重试 {sql_retry_count} 次 · 格式重试 {format_retry_count} 次 · "
+        f"规划格式错误 {len(planner_validation_errors)} 次 · 本地回退 {str(fallback_used).lower()}"
     )
     if args.format is None:
         print(summary)

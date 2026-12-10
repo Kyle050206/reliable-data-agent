@@ -4,15 +4,16 @@ from __future__ import annotations
 
 from datetime import datetime
 from os import PathLike
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 import duckdb
 from langgraph.types import Command
 from pydantic import ValidationError
 
 from src.agent.prompts import (
-    MAX_SQL_RETRIES, MAX_STEPS, DeterministicPlanner, ModelFailure, ModelPhase, PlannerAdapter,
-    PlannerUnavailable, PlanStep, channel_ranking, describe_model_failure, latest_dimension_scan, observed_channel_targets,
+    MAX_FORMAT_RETRIES, MAX_SQL_RETRIES, MAX_STEPS, DeterministicPlanner, ModelFailure, ModelPhase, PlanFormatError,
+    PlanIssue, PlannerAdapter, PlannerUnavailable, PlanStep, channel_ranking, describe_model_failure,
+    latest_dimension_scan, observed_channel_targets,
 )
 from src.contracts.schemas import (
     AgentState, Contributor, DiagnosisReport, EvidenceRecord, MetricDecomposition, MetricName,
@@ -38,6 +39,33 @@ class FallbackEvent(ModelFailure):
 class RejectedDraft(TypedDict):
     executive_summary: str
     unverified_hypotheses: list[str]
+
+
+class PlannerValidationEvent(TypedDict):
+    step_id: int
+    attempt: int
+    violations: list[PlanIssue]
+    extra_fields: list[str]
+    rejected_action: str | None
+    retry_attempted: bool
+    recovered: bool
+
+
+class PlanningState(AgentState):
+    """Private LangGraph channels for the current run's planning diagnostics."""
+
+    format_retry_count: NotRequired[int]
+    planner_validation_errors: NotRequired[list[PlannerValidationEvent]]
+
+
+def _planner_validation_event(
+    error: PlanFormatError, step: int, attempt: int, *, retry_attempted: bool = False,
+) -> PlannerValidationEvent:
+    return {
+        "step_id": step, "attempt": attempt, "violations": error.issues,
+        "extra_fields": list(dict.fromkeys(issue["field"] for issue in error.issues if issue["code"] == "extra_forbidden")),
+        "rejected_action": error.rejected_action, "retry_attempted": retry_attempted, "recovered": False,
+    }
 
 
 def _base_report(state: AgentState, status: ReportStatus, summary: str) -> DiagnosisReport:
@@ -226,26 +254,53 @@ class DiagnosisNodes:
             return [result]
         return [self._check_ad_spend(state, action, step)]
 
-    def plan_and_execute(self, state: AgentState) -> Command[Literal["plan_and_execute", "synthesize_report"]]:
+    def _plan_with_format_repair(self, state: PlanningState, step: int, updates: dict[str, object]) -> PlanStep:
+        try:
+            return self.planner.plan(state)
+        except (PlanFormatError, ValidationError) as error:
+            rejection = error if isinstance(error, PlanFormatError) else PlanFormatError(error)
+
+        count = state.get("format_retry_count", 0)
+        event = _planner_validation_event(rejection, step, 1, retry_attempted=count < MAX_FORMAT_RETRIES)
+        events = [*state.get("planner_validation_errors", []), event]
+        updates["planner_validation_errors"] = events
+        if not event["retry_attempted"]:
+            raise rejection from None
+
+        updates["format_retry_count"] = count + 1
+        try:
+            repair = getattr(self.planner, "repair_plan", None)
+            action = repair(state, rejection) if callable(repair) else self.planner.plan(state)
+        except (PlanFormatError, ValidationError) as error:
+            failed_repair = error if isinstance(error, PlanFormatError) else PlanFormatError(error)
+            events.append(_planner_validation_event(failed_repair, step, 2))
+            raise failed_repair from None
+
+        event["recovered"] = True
+        return action
+
+    def plan_and_execute(self, state: PlanningState) -> Command[Literal["plan_and_execute", "synthesize_report"]]:
         step = state["current_step"] + 1
         retries = state["sql_retry_count"]
         evidence = state["evidence_store"]
         retrying = _sql_failed(evidence)
         if step > MAX_STEPS or (retrying and retries >= MAX_SQL_RETRIES):
             return Command(goto="synthesize_report")
+        planner_updates: dict[str, object] = {}
         try:
-            action = self.planner.plan(state)
+            action = self._plan_with_format_repair(state, step, planner_updates)
             if retrying and action.tool != "ad_spend":
                 raise ValueError("Repair the failed diagnostic SQL before choosing another tool.")
             if action.tool == "finish":
-                return Command(goto="synthesize_report")
+                return Command(update=planner_updates or None, goto="synthesize_report")
             results = self._execute(state, action, step)
         except (PlannerUnavailable, ValueError, duckdb.Error) as error:
-            return Command(update={"last_error": str(error)}, goto="synthesize_report")
+            return Command(update={**planner_updates, "last_error": str(error)}, goto="synthesize_report")
 
         result = results[-1]
         retries += int(retrying)
         update = {
+            **planner_updates,
             "plan_steps": [*state["plan_steps"], action.tool],
             "current_step": step,
             "sql_retry_count": retries,
