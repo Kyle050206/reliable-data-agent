@@ -1,0 +1,1496 @@
+{
+  "baseline": {
+    "tag": "v0.2-diag-baseline",
+    "revision": "3a6e10aada8f748c584cf87962b500120ca91425"
+  },
+  "protocol": {
+    "commit": "b8549e224641abda90e2074d34606c55a2d1c135",
+    "committed_at": "2026-12-10T20:41:51+08:00",
+    "source_sha256": "732d8ee832b9de40c195d8d238515042c651e8590ee422f9a9bd71deeba8ee3f"
+  },
+  "run_id": "d3d90ce0624d4b6b8fb0b69ddce19be2",
+  "started_at": "2026-12-10T20:55:09.642997+08:00",
+  "mode": "live",
+  "scope": "all",
+  "model": "gpt-6-luna",
+  "data_split": "held_out",
+  "replay": "continuous",
+  "seeds": [
+    2026,
+    2027
+  ],
+  "prices": {
+    "input": 0.1,
+    "output": 0.5
+  },
+  "api_requests": 89,
+  "api_usd_estimate": 0.0227135,
+  "usage": {
+    "requests": 89,
+    "transport_failures": 0,
+    "requests_with_usage": 89,
+    "tokens": {
+      "prompt_tokens": 93510,
+      "completion_tokens": 26725,
+      "total_tokens": 120235,
+      "cached_tokens": 17986
+    },
+    "estimated_usd": 0.0227135
+  },
+  "held_out_budget": {
+    "seeds": 2,
+    "replay_modes_per_estimate": 1,
+    "prior_model_requests": 23,
+    "prior_prompt_tokens": 33837,
+    "prior_completion_tokens": 5264,
+    "input_usd_per_million": 0.1,
+    "output_usd_per_million": 0.5,
+    "pricing_reference": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "both_replay_modes": {
+      "without_free_sql_corrections": {
+        "requests": 192,
+        "usd_at_prior_usage": 0.05021802
+      },
+      "with_all_free_sql_corrections": {
+        "requests": 232,
+        "usd_at_prior_usage": 0.0606801
+      },
+      "request_ceiling": {
+        "requests": 360,
+        "usd_at_prior_usage": 0.09415878
+      }
+    },
+    "without_free_sql_corrections": {
+      "requests": 96,
+      "usd_at_prior_usage": 0.02510901
+    },
+    "with_all_free_sql_corrections": {
+      "requests": 116,
+      "usd_at_prior_usage": 0.03034005
+    },
+    "request_ceiling": {
+      "requests": 180,
+      "usd_at_prior_usage": 0.04707939
+    }
+  },
+  "summary": {
+    "exp1_scheduling": {
+      "fixed": {
+        "tasks": 14,
+        "completed": 14,
+        "mechanism_hits": 14,
+        "validation_passed": 14,
+        "fallbacks": 0,
+        "average_steps": 1.5714285714285714,
+        "duplicate_queries": 0,
+        "average_seconds": 4.3875455,
+        "requests": 14,
+        "transport_failures": 0,
+        "requests_with_usage": 14,
+        "tokens": {
+          "prompt_tokens": 2826,
+          "completion_tokens": 6565,
+          "total_tokens": 9391,
+          "cached_tokens": 0
+        },
+        "estimated_usd": 0.0035651
+      },
+      "dynamic": {
+        "tasks": 14,
+        "completed": 14,
+        "mechanism_hits": 14,
+        "validation_passed": 14,
+        "fallbacks": 0,
+        "average_steps": 1.9285714285714286,
+        "duplicate_queries": 6,
+        "average_seconds": 10.600805642857143,
+        "requests": 55,
+        "transport_failures": 0,
+        "requests_with_usage": 55,
+        "tokens": {
+          "prompt_tokens": 74628,
+          "completion_tokens": 12219,
+          "total_tokens": 86847,
+          "cached_tokens": 9318
+        },
+        "estimated_usd": 0.0135723
+      }
+    },
+    "exp2_semantics": {
+      "ddl_only": {
+        "tasks": 10,
+        "sql_succeeded": 10,
+        "metric_accurate": 2,
+        "evidence_passed": 2,
+        "proposal_errors": 0,
+        "guard_rejections": 0,
+        "transport_errors": 0
+      },
+      "semantic_context": {
+        "tasks": 10,
+        "sql_succeeded": 10,
+        "metric_accurate": 10,
+        "evidence_passed": 10,
+        "proposal_errors": 0,
+        "guard_rejections": 0,
+        "transport_errors": 0
+      },
+      "production_reference": {
+        "tasks": 10,
+        "sql_succeeded": 10,
+        "metric_accurate": 10,
+        "evidence_passed": 10,
+        "proposal_errors": 0,
+        "guard_rejections": 0,
+        "transport_errors": 0
+      }
+    },
+    "exp3_sql_repair": {
+      "no_repair": {
+        "tasks": 10,
+        "first_duckdb_errors": 0,
+        "first_guard_rejections": 0,
+        "first_timeouts": 0,
+        "first_proposal_errors": 0,
+        "first_transport_errors": 0,
+        "recovered": 0,
+        "recovery_rate": null,
+        "sql_succeeded": 10,
+        "metric_accurate": 10,
+        "extra": {
+          "requests": 0,
+          "transport_failures": 0,
+          "requests_with_usage": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "cached_tokens": 0
+          },
+          "estimated_usd": 0,
+          "average_seconds_per_task": 0.0,
+          "average_tokens_per_task": 0.0
+        }
+      },
+      "up_to_two_repairs": {
+        "tasks": 10,
+        "first_duckdb_errors": 0,
+        "first_guard_rejections": 0,
+        "first_timeouts": 0,
+        "first_proposal_errors": 0,
+        "first_transport_errors": 0,
+        "recovered": 0,
+        "recovery_rate": null,
+        "sql_succeeded": 10,
+        "metric_accurate": 10,
+        "extra": {
+          "requests": 0,
+          "transport_failures": 0,
+          "requests_with_usage": 0,
+          "tokens": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "cached_tokens": 0
+          },
+          "estimated_usd": 0,
+          "average_seconds_per_task": 0.0,
+          "average_tokens_per_task": 0.0
+        }
+      }
+    }
+  },
+  "prior_real_smoke": {
+    "source": "docs/BAD_CASES.md",
+    "before_completed": 0,
+    "after_completed": 5,
+    "business_cases": 5,
+    "after_first_pass_plan_schema": 18,
+    "after_plan_requests": 18,
+    "interpretation": "before_after_package_change"
+  },
+  "runs": [
+    {
+      "seed": 2026,
+      "scheduling": {
+        "fixed": [
+          {
+            "case": "S1",
+            "metric": "gmv",
+            "date": "2026-10-20",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 5.013758,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 222,
+              "completion_tokens": 539,
+              "total_tokens": 761,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S2",
+            "metric": "cvr",
+            "date": "2026-10-28",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.669524,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 188,
+              "completion_tokens": 487,
+              "total_tokens": 675,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S3",
+            "metric": "aov",
+            "date": "2026-11-07",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.777424,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 190,
+              "completion_tokens": 574,
+              "total_tokens": 764,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S4",
+            "metric": "gmv",
+            "date": "2026-11-13",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.357917,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 239,
+              "completion_tokens": 486,
+              "total_tokens": 725,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S5",
+            "metric": "paid_roas",
+            "date": "2026-11-16",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 3.501957,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 195,
+              "completion_tokens": 390,
+              "total_tokens": 585,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_cvr_channel",
+            "metric": "cvr",
+            "date": "2026-10-29",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 3.932728,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 190,
+              "completion_tokens": 422,
+              "total_tokens": 612,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_aov_region",
+            "metric": "aov",
+            "date": "2026-11-08",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.460528,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 188,
+              "completion_tokens": 484,
+              "total_tokens": 672,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          }
+        ],
+        "dynamic": [
+          {
+            "case": "S1",
+            "metric": "gmv",
+            "date": "2026-10-20",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 13.777011,
+            "requests": 5,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 7664,
+              "completion_tokens": 974,
+              "total_tokens": 8638,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S2",
+            "metric": "cvr",
+            "date": "2026-10-28",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 2,
+            "duplicate_queries": 1,
+            "elapsed_seconds": 10.225392,
+            "requests": 4,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 5668,
+              "completion_tokens": 815,
+              "total_tokens": 6483,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S3",
+            "metric": "aov",
+            "date": "2026-11-07",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 9.137127,
+            "requests": 3,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 3052,
+              "completion_tokens": 893,
+              "total_tokens": 3945,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S4",
+            "metric": "gmv",
+            "date": "2026-11-13",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 12.094152,
+            "requests": 5,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 7849,
+              "completion_tokens": 839,
+              "total_tokens": 8688,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S5",
+            "metric": "paid_roas",
+            "date": "2026-11-16",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 2,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 11.370338,
+            "requests": 4,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 5662,
+              "completion_tokens": 1032,
+              "total_tokens": 6694,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_cvr_channel",
+            "metric": "cvr",
+            "date": "2026-10-29",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 10.141067,
+            "requests": 3,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 3582,
+              "completion_tokens": 1069,
+              "total_tokens": 4651,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_aov_region",
+            "metric": "aov",
+            "date": "2026-11-08",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 2,
+            "duplicate_queries": 2,
+            "elapsed_seconds": 10.061641,
+            "requests": 4,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 4877,
+              "completion_tokens": 814,
+              "total_tokens": 5691,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          }
+        ]
+      },
+      "semantics": {
+        "ddl_only": [
+          {
+            "case": "S1",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 5.47225,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 521,
+              "total_tokens": 895,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 4.293049,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 506,
+              "total_tokens": 880,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 4.884119,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 548,
+              "total_tokens": 922,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 4.13428,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 458,
+              "total_tokens": 832,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 3.051935,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 375,
+              "completion_tokens": 332,
+              "total_tokens": 707,
+              "cached_tokens": 0
+            }
+          }
+        ],
+        "semantic_context": [
+          {
+            "case": "S1",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 1.896294,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1267,
+              "completion_tokens": 142,
+              "total_tokens": 1409,
+              "cached_tokens": 1264
+            }
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 5.558427,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1310,
+              "completion_tokens": 740,
+              "total_tokens": 2050,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 2.355164,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1048,
+              "completion_tokens": 183,
+              "total_tokens": 1231,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 1.964914,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1267,
+              "completion_tokens": 136,
+              "total_tokens": 1403,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 5.378026,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1265,
+              "completion_tokens": 687,
+              "total_tokens": 1952,
+              "cached_tokens": 1262
+            }
+          }
+        ],
+        "production_reference": [
+          {
+            "case": "S1",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          }
+        ]
+      },
+      "sql_repair": [
+        {
+          "case": "S1",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 1.896294,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1267,
+                "completion_tokens": 142,
+                "total_tokens": 1409,
+                "cached_tokens": 1264
+              }
+            }
+          ]
+        },
+        {
+          "case": "S2",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 5.558427,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1310,
+                "completion_tokens": 740,
+                "total_tokens": 2050,
+                "cached_tokens": 0
+              }
+            }
+          ]
+        },
+        {
+          "case": "S3",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 2.355164,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1048,
+                "completion_tokens": 183,
+                "total_tokens": 1231,
+                "cached_tokens": 0
+              }
+            }
+          ]
+        },
+        {
+          "case": "S4",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 1.964914,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1267,
+                "completion_tokens": 136,
+                "total_tokens": 1403,
+                "cached_tokens": 0
+              }
+            }
+          ]
+        },
+        {
+          "case": "S5",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 5.378026,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1265,
+                "completion_tokens": 687,
+                "total_tokens": 1952,
+                "cached_tokens": 1262
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2027,
+      "scheduling": {
+        "fixed": [
+          {
+            "case": "S1",
+            "metric": "gmv",
+            "date": "2026-10-20",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.657793,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 222,
+              "completion_tokens": 353,
+              "total_tokens": 575,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S2",
+            "metric": "cvr",
+            "date": "2026-10-28",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.729412,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 188,
+              "completion_tokens": 535,
+              "total_tokens": 723,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S3",
+            "metric": "aov",
+            "date": "2026-11-07",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 3.857548,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 190,
+              "completion_tokens": 459,
+              "total_tokens": 649,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S4",
+            "metric": "gmv",
+            "date": "2026-11-13",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 3.612938,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 241,
+              "completion_tokens": 412,
+              "total_tokens": 653,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S5",
+            "metric": "paid_roas",
+            "date": "2026-11-16",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 4.469131,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 195,
+              "completion_tokens": 457,
+              "total_tokens": 652,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_cvr_channel",
+            "metric": "cvr",
+            "date": "2026-10-29",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 5.803417,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 190,
+              "completion_tokens": 585,
+              "total_tokens": 775,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_aov_region",
+            "metric": "aov",
+            "date": "2026-11-08",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 3.581562,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 188,
+              "completion_tokens": 382,
+              "total_tokens": 570,
+              "cached_tokens": 0
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          }
+        ],
+        "dynamic": [
+          {
+            "case": "S1",
+            "metric": "gmv",
+            "date": "2026-10-20",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 10.833758,
+            "requests": 5,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 7652,
+              "completion_tokens": 935,
+              "total_tokens": 8587,
+              "cached_tokens": 1382
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S2",
+            "metric": "cvr",
+            "date": "2026-10-28",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 2,
+            "duplicate_queries": 1,
+            "elapsed_seconds": 10.05123,
+            "requests": 4,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 5668,
+              "completion_tokens": 585,
+              "total_tokens": 6253,
+              "cached_tokens": 1425
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S3",
+            "metric": "aov",
+            "date": "2026-11-07",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 10.354603,
+            "requests": 3,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 3052,
+              "completion_tokens": 1035,
+              "total_tokens": 4087,
+              "cached_tokens": 1162
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S4",
+            "metric": "gmv",
+            "date": "2026-11-13",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 3,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 11.942504,
+            "requests": 5,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 7883,
+              "completion_tokens": 907,
+              "total_tokens": 8790,
+              "cached_tokens": 1382
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "S5",
+            "metric": "paid_roas",
+            "date": "2026-11-16",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 9.822242,
+            "requests": 3,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 3557,
+              "completion_tokens": 959,
+              "total_tokens": 4516,
+              "cached_tokens": 1380
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_cvr_channel",
+            "metric": "cvr",
+            "date": "2026-10-29",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 1,
+            "duplicate_queries": 0,
+            "elapsed_seconds": 9.381306,
+            "requests": 3,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 3583,
+              "completion_tokens": 735,
+              "total_tokens": 4318,
+              "cached_tokens": 1425
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          },
+          {
+            "case": "swap_aov_region",
+            "metric": "aov",
+            "date": "2026-11-08",
+            "status": "completed",
+            "validation_passed": true,
+            "completed": true,
+            "mechanism_hit": true,
+            "step_count": 2,
+            "duplicate_queries": 2,
+            "elapsed_seconds": 9.218908,
+            "requests": 4,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 4879,
+              "completion_tokens": 627,
+              "total_tokens": 5506,
+              "cached_tokens": 1162
+            },
+            "format_retry_count": 0,
+            "sql_retry_count": 0,
+            "fallback_used": false
+          }
+        ]
+      },
+      "semantics": {
+        "ddl_only": [
+          {
+            "case": "S1",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 5.602047,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 675,
+              "total_tokens": 1049,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 3.645773,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 351,
+              "total_tokens": 725,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 5.211948,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 598,
+              "total_tokens": 972,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 3.918546,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 374,
+              "completion_tokens": 450,
+              "total_tokens": 824,
+              "cached_tokens": 0
+            }
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": false,
+            "error_code": null,
+            "evidence_passed": false,
+            "elapsed_seconds": 3.077769,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 375,
+              "completion_tokens": 359,
+              "total_tokens": 734,
+              "cached_tokens": 0
+            }
+          }
+        ],
+        "semantic_context": [
+          {
+            "case": "S1",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 2.22331,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1267,
+              "completion_tokens": 167,
+              "total_tokens": 1434,
+              "cached_tokens": 1264
+            }
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 3.0102,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1310,
+              "completion_tokens": 318,
+              "total_tokens": 1628,
+              "cached_tokens": 1307
+            }
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 1.977642,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1048,
+              "completion_tokens": 176,
+              "total_tokens": 1224,
+              "cached_tokens": 1045
+            }
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 2.193902,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1267,
+              "completion_tokens": 134,
+              "total_tokens": 1401,
+              "cached_tokens": 1264
+            }
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "result_shape_valid": true,
+            "correct": true,
+            "error_code": null,
+            "evidence_passed": true,
+            "elapsed_seconds": 3.671306,
+            "requests": 1,
+            "transport_failures": 0,
+            "tokens": {
+              "prompt_tokens": 1265,
+              "completion_tokens": 460,
+              "total_tokens": 1725,
+              "cached_tokens": 1262
+            }
+          }
+        ],
+        "production_reference": [
+          {
+            "case": "S1",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S2",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S3",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S4",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          },
+          {
+            "case": "S5",
+            "executed": true,
+            "correct": true,
+            "evidence_passed": true
+          }
+        ]
+      },
+      "sql_repair": [
+        {
+          "case": "S1",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 2.22331,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1267,
+                "completion_tokens": 167,
+                "total_tokens": 1434,
+                "cached_tokens": 1264
+              }
+            }
+          ]
+        },
+        {
+          "case": "S2",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 3.0102,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1310,
+                "completion_tokens": 318,
+                "total_tokens": 1628,
+                "cached_tokens": 1307
+              }
+            }
+          ]
+        },
+        {
+          "case": "S3",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 1.977642,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1048,
+                "completion_tokens": 176,
+                "total_tokens": 1224,
+                "cached_tokens": 1045
+              }
+            }
+          ]
+        },
+        {
+          "case": "S4",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 2.193902,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1267,
+                "completion_tokens": 134,
+                "total_tokens": 1401,
+                "cached_tokens": 1264
+              }
+            }
+          ]
+        },
+        {
+          "case": "S5",
+          "attempts": [
+            {
+              "executed": true,
+              "result_shape_valid": true,
+              "correct": true,
+              "error_code": null,
+              "elapsed_seconds": 3.671306,
+              "requests": 1,
+              "transport_failures": 0,
+              "tokens": {
+                "prompt_tokens": 1265,
+                "completion_tokens": 460,
+                "total_tokens": 1725,
+                "cached_tokens": 1262
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

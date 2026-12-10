@@ -1,0 +1,1005 @@
+{
+  "baseline": {
+    "tag": "v0.2-diag-baseline",
+    "revision": "3a6e10aada8f748c584cf87962b500120ca91425"
+  },
+  "protocol": {
+    "commit": "b8549e224641abda90e2074d34606c55a2d1c135",
+    "committed_at": "2026-12-10T20:41:51+08:00",
+    "source_sha256": "732d8ee832b9de40c195d8d238515042c651e8590ee422f9a9bd71deeba8ee3f"
+  },
+  "started_at": "2026-12-10T20:42:04.633872+08:00",
+  "seeds": [
+    2026,
+    2027
+  ],
+  "data_split": "held_out",
+  "api_requests": 0,
+  "summary": {
+    "clean_false_positives": {
+      "candidate_days": 96,
+      "metrics": {
+        "gmv": {
+          "count": 9,
+          "denominator": 96,
+          "rate": 0.09375
+        },
+        "traffic": {
+          "count": 0,
+          "denominator": 96,
+          "rate": 0.0
+        },
+        "cvr": {
+          "count": 4,
+          "denominator": 96,
+          "rate": 0.041666666666666664
+        },
+        "aov": {
+          "count": 2,
+          "denominator": 96,
+          "rate": 0.020833333333333332
+        },
+        "paid_roas": {
+          "count": 9,
+          "denominator": 96,
+          "rate": 0.09375
+        }
+      },
+      "any_metric": {
+        "count": 19,
+        "denominator": 96,
+        "rate": 0.19791666666666666
+      }
+    },
+    "clean_by_seed": [
+      {
+        "seed": 2026,
+        "candidate_days": 48,
+        "metrics": {
+          "gmv": {
+            "count": 4,
+            "denominator": 48,
+            "rate": 0.08333333333333333
+          },
+          "traffic": {
+            "count": 0,
+            "denominator": 48,
+            "rate": 0.0
+          },
+          "cvr": {
+            "count": 2,
+            "denominator": 48,
+            "rate": 0.041666666666666664
+          },
+          "aov": {
+            "count": 1,
+            "denominator": 48,
+            "rate": 0.020833333333333332
+          },
+          "paid_roas": {
+            "count": 3,
+            "denominator": 48,
+            "rate": 0.0625
+          }
+        },
+        "any_metric": {
+          "count": 6,
+          "denominator": 48,
+          "rate": 0.125
+        }
+      },
+      {
+        "seed": 2027,
+        "candidate_days": 48,
+        "metrics": {
+          "gmv": {
+            "count": 5,
+            "denominator": 48,
+            "rate": 0.10416666666666667
+          },
+          "traffic": {
+            "count": 0,
+            "denominator": 48,
+            "rate": 0.0
+          },
+          "cvr": {
+            "count": 2,
+            "denominator": 48,
+            "rate": 0.041666666666666664
+          },
+          "aov": {
+            "count": 1,
+            "denominator": 48,
+            "rate": 0.020833333333333332
+          },
+          "paid_roas": {
+            "count": 6,
+            "denominator": 48,
+            "rate": 0.125
+          }
+        },
+        "any_metric": {
+          "count": 13,
+          "denominator": 48,
+          "rate": 0.2708333333333333
+        }
+      }
+    ],
+    "replays": {
+      "isolated": {
+        "scenario_detection": {
+          "S1": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "traffic"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S2": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "cvr"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S3": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "aov"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S4": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [],
+            "detected_by_any_expected_metric": null
+          },
+          "S5": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "paid_roas"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 1,
+              "denominator": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "dq_halts": {
+          "S6": {
+            "count": 2,
+            "denominator": 2,
+            "rate": 1.0
+          },
+          "S7": {
+            "count": 2,
+            "denominator": 2,
+            "rate": 1.0
+          }
+        },
+        "sunday_control": {
+          "candidate_days": 2,
+          "metrics": {
+            "gmv": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "traffic": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "cvr": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "aov": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "paid_roas": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            }
+          },
+          "any_metric": {
+            "count": 0,
+            "denominator": 2,
+            "rate": 0.0
+          }
+        },
+        "checks": {
+          "all_dq_events_halted": true,
+          "sunday_fully_scored_without_alert": true
+        }
+      },
+      "continuous": {
+        "scenario_detection": {
+          "S1": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "traffic"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S2": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "cvr"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S3": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "downward": {
+                  "count": 2,
+                  "denominator": 2,
+                  "rate": 1.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "gmv",
+              "aov"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 2,
+              "denominator": 2,
+              "rate": 1.0
+            }
+          },
+          "S4": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [],
+            "detected_by_any_expected_metric": null
+          },
+          "S5": {
+            "metrics": {
+              "gmv": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "traffic": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "cvr": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "aov": {
+                "any_direction": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "downward": {
+                  "count": 0,
+                  "denominator": 2,
+                  "rate": 0.0
+                },
+                "unavailable": 0
+              },
+              "paid_roas": {
+                "any_direction": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "downward": {
+                  "count": 1,
+                  "denominator": 2,
+                  "rate": 0.5
+                },
+                "unavailable": 0
+              }
+            },
+            "expected_downward_metrics": [
+              "paid_roas"
+            ],
+            "detected_by_any_expected_metric": {
+              "count": 1,
+              "denominator": 2,
+              "rate": 0.5
+            }
+          }
+        },
+        "dq_halts": {
+          "S6": {
+            "count": 2,
+            "denominator": 2,
+            "rate": 1.0
+          },
+          "S7": {
+            "count": 2,
+            "denominator": 2,
+            "rate": 1.0
+          }
+        },
+        "sunday_control": {
+          "candidate_days": 2,
+          "metrics": {
+            "gmv": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "traffic": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "cvr": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "aov": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            },
+            "paid_roas": {
+              "count": 0,
+              "denominator": 2,
+              "rate": 0.0
+            }
+          },
+          "any_metric": {
+            "count": 0,
+            "denominator": 2,
+            "rate": 0.0
+          }
+        },
+        "checks": {
+          "all_dq_events_halted": true,
+          "sunday_fully_scored_without_alert": true
+        }
+      }
+    }
+  }
+}

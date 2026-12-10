@@ -69,7 +69,7 @@ Quantitative prose must come from verified evidence.
 | --- | ---: | ---: | ---: | ---: | --- |
 | S1 | 3 | 5 | 8,581 | 14.735 | `paid_feed` 下钻 SQL 成功，广告花费由 5,764.93 元降至 2,364.25 元。 |
 | S2 | 2 | 4 | 6,441 | 10.485 | 地区初筛命中 `east`，转化率差异通过校正后的比例检验。 |
-| S3 | 2 | 4 | 5,739 | 选中 `electronics`，Welch 检验通过复核。 |
+| S3 | 2 | 4 | 5,739 | 10.129 | 选中 `electronics`，Welch 检验通过复核。 |
 | S4 | 3 | 5 | 8,683 | 一次绑定 SQL 查询取得 `social_kol` 与 `paid_search` 的流量和花费证据。两渠道访问量变动分别为 +807.5 与 −546.3。 |
 | S5 | 3 | 5 | 9,657 | ROAS 拆解识别 `paid_search` 为成本驱动渠道，占总花费增量 94.9%。 |
 | S7 | 0 | 0 | 0 | 0.032 | 门控发现 375 条重复订单行，未调用模型。 |
@@ -79,3 +79,11 @@ Quantitative prose must come from verified evidence.
 S5 的两次追加花费查询使用同一 `paid_feed` SQL、绑定和结果。用于定位 `paid_search` 的证据来自已完成的 ROAS 成本拆解，两次追加查询没有增加该诊断所需的证据。重复查询可以作为固定流程与动态调度对比时的实测开销指标。
 
 本地批次日志为 `.cache/datapilot/smoke/luna-smoke.aB2uTP`。这次复测验收的是开发场景下的诊断链路。Baseline v1 的监控验收与独立留出评测仍待完成。
+
+## 2026-12-10｜留出回放中动态调查提前结束与重复查询
+
+使用预注册提交 `b8549e2`，在留出种子 2026 和 2027 上完成连续及隔离回放。隔离回放的两个 S1 均只执行了 Shapley，缺少维度初筛和渠道投放花费证据。输出状态为 `insufficient_evidence`，`validation_passed=true` 表示证据不足的报告与终止状态一致。两次均无 SQL 重试、格式重试或本地回退。
+
+轨迹能确认已执行的最后一个动作是 Shapley。现有评测记录保存了执行过的动作，未留存结束动作原文。固定流程完成了相同的两个用例。隔离回放共完成固定流程 14/14、动态流程 12/14，固定流程的 S4 有一次成文校验失败后使用确定性成文，仍通过最终核验。
+
+动态组在连续回放记录 6 次重复 SQL，在隔离回放记录 9 次。相同 SQL 文本和有序绑定首次执行后，每次重复计 1 次。固定组两种回放的重复次数均为零。两种回放使用相同的种子和场景，对比各自报告。[连续回放](../eval/reports/phase3-ablations/continuous/report.md) · [隔离回放](../eval/reports/phase3-ablations/isolated/report.md)
