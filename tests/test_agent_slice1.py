@@ -217,7 +217,8 @@ def _mock_model(
             if failure == "synthesize_schema":
                 output = {"executive_summary": FIXTURE_KEY}
             if failure == "synthesize_quantitative":
-                output["executive_summary"] = "与前 6 个合格周二相比，成交额下降。"
+                output["executive_summary"] = f"与前 6 个合格周二相比，成交额下降。{FIXTURE_KEY}" + "待核查记录" * 60
+                output["unverified_hypotheses"] = [f"核查投放日志。Authorization: Bearer {FIXTURE_KEY}"]
         else:
             steps = payload["steps_already_taken"]
             if not steps:
@@ -370,6 +371,11 @@ def test_model_quantitative_prose_still_fails_the_final_evidence_gate(
     assert trace["llm_calls"][-1]["phase"] == "synthesize" and trace["llm_calls"][-1]["success"] is True
     assert trace["fallback_used"] is False
     assert report.metric_decomposition is None and report.top_contributors == []
+    rejected, = trace["rejected_drafts"]
+    assert rejected["executive_summary"].startswith("与前 6 个合格周二相比，成交额下降。[redacted]")
+    assert len(rejected["executive_summary"]) == graph._REJECTED_FRAGMENT_LIMIT
+    assert rejected["unverified_hypotheses"] == ["核查投放日志。[redacted header]"]
+    assert "与前 6 个" not in report.executive_summary
 
 
 def test_day_80_cli_saves_independent_runs_with_zero_calls(

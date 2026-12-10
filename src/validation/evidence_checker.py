@@ -6,13 +6,17 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from math import fsum, isclose, isfinite
+from typing import Any
 
 from pydantic import ValidationError
 
 from src.contracts.schemas import DiagnosisReport, EvidenceRecord, ToolEvidence
 from src.monitoring.anomaly_detector import LOOKBACK_WEEKS, MIN_CLEAN_HISTORY
 from src.monitoring.dq_checks import _load_metric_registry
-from src.tools.attribution import CLOSURE_TOLERANCE
+from src.tools.attribution import (
+    ALPHA, CLOSURE_TOLERANCE, OrderSample, paid_roas_query, summarize_paid_roas, traffic_shift_targets,
+    welch_from_samples,
+)
 from src.tools.sql_executor import _bounded_select
 
 _CAUSAL_CLAIM = re.compile(
@@ -61,6 +65,84 @@ def summarize_ad_spend(evidence: ToolEvidence) -> dict[str, float]:
         "baseline_ad_spend": float(baseline),
         "ad_spend_delta": float(daily[target] - baseline),
     }
+
+
+def traffic_shift_sql(baseline_days: int) -> str:
+    """Query both observed channel targets in one bounded read."""
+    dates = ", ".join("?" for _ in range(baseline_days + 1))
+    return f"""
+        WITH traffic AS (
+            SELECT date, channel_id, SUM(sessions) AS sessions FROM fact_traffic
+            WHERE channel_id IN (?, ?) AND date IN ({dates}) GROUP BY date, channel_id
+        ), spend AS (
+            SELECT a.date, a.channel_id, SUM(a.ad_spend) AS ad_spend FROM fact_ad_spend AS a
+            JOIN traffic USING (date, channel_id) GROUP BY a.date, a.channel_id
+        )
+        SELECT traffic.date AS activity_date, channel_id, sessions, ad_spend
+        FROM traffic LEFT JOIN spend USING (date, channel_id) ORDER BY channel_id, activity_date
+    """.strip()
+
+
+def summarize_traffic_shift(evidence: ToolEvidence) -> list[EvidenceRecord]:
+    channels = evidence.parameters.get("channel_ids")
+    target = evidence.comparison_window.get("target_date")
+    history = evidence.comparison_window.get("baseline_dates")
+    if not isinstance(channels, list) or len(channels) != 2 or not isinstance(history, list) or not history:
+        return []
+    if not all(isinstance(key, str) for key in [*channels, target, *history]) or channels[0] == channels[1]:
+        return []
+    dates = {target, *history}
+    summaries: list[EvidenceRecord] = []
+    for channel in channels:
+        rows = [row for row in evidence.preview_rows if row.get("channel_id") == channel]
+        by_day = {row.get("activity_date"): row for row in rows if isinstance(row.get("activity_date"), str)}
+        if len(rows) != len(dates) or by_day.keys() != dates:
+            return []
+        sessions = {day: row.get("sessions") for day, row in by_day.items()}
+        if not all(type(value) is int and value >= 0 for value in sessions.values()):
+            return []
+        try:
+            spend = {
+                day: Decimal(str(row["ad_spend"])) if row.get("ad_spend") is not None else None
+                for day, row in by_day.items()
+            }
+        except (InvalidOperation, ValueError):
+            return []
+        if any(value is not None and (not value.is_finite() or value < 0) for value in spend.values()):
+            return []
+        baseline_sessions = sum(sessions[day] for day in history) / len(history)
+        summaries.append({
+            "channel_id": channel, "current_sessions": sessions[target], "baseline_sessions": baseline_sessions,
+            "traffic_delta": sessions[target] - baseline_sessions,
+            "current_ad_spend": float(spend[target]) if spend[target] is not None else None,
+            "baseline_ad_spend": (
+                float(sum(spend[day] for day in history) / len(history))
+                if all(spend[day] is not None for day in history) else None
+            ),
+        })
+    return summaries if len(evidence.preview_rows) == 2 * len(dates) else []
+
+
+def _render_paid_roas(evidence: ToolEvidence) -> list[str]:
+    summary = evidence.summary_metrics
+    if any(type(summary.get(key)) not in (float, int) for key in (
+        "baseline_roas", "current_roas", "paid_gmv_effect", "ad_spend_effect",
+    )) or not evidence.preview_rows:
+        return []
+    ref = evidence.evidence_id
+    driver = evidence.preview_rows[0]
+    lines = [
+        f"付费广告回报由历史基线 {summary['baseline_roas']:.2f} 倍变为 {summary['current_roas']:.2f} 倍。"
+        f"付费成交额贡献 {summary['paid_gmv_effect']:+.3f}，广告花费贡献 {summary['ad_spend_effect']:+.3f} [{ref}]。"
+    ]
+    if summary.get("dominant_factor") == "ad_spend" and type(driver.get("ad_spend_delta")) in (float, int):
+        lines.append(f"花费变化的主要渠道为 {summary.get('driver_channel')}，变动 {driver['ad_spend_delta']:+,.2f} 元 [{ref}]。")
+        if all(type(driver.get(key)) in (float, int) for key in ("baseline_cpc", "current_cpc", "baseline_clicks", "current_clicks")):
+            lines.append(
+                f"该渠道每次点击成本由 {driver['baseline_cpc']:.2f} 元变为 {driver['current_cpc']:.2f} 元，"
+                f"点击量由历史日均 {driver['baseline_clicks']:,.1f} 变为 {driver['current_clicks']:,.0f} [{ref}]。"
+            )
+    return lines
 
 
 def render_findings(report: DiagnosisReport) -> str:
@@ -126,20 +208,42 @@ def render_findings(report: DiagnosisReport) -> str:
         source = evidence_by_id.get(contributor.evidence_id)
         if source is None or contributor.p_value is None:
             continue
-        if source.summary_metrics.get("significance_target") != "traffic_share":
+        test_target = source.summary_metrics.get("significance_target")
+        if test_target not in ("traffic_share", "cvr", "segment_aov"):
             continue
         row = next((row for row in source.preview_rows if row.get("segment") == contributor.segment), {})
         alpha = source.summary_metrics.get("adjusted_alpha")
         alpha_note = f"，校正阈值 {alpha:g}" if type(alpha) in (int, float) else ""
+        term, unit = {"traffic_share": ("访问占比", "次访问"), "cvr": ("转化率", "次访问"), "segment_aov": ("客单价", "笔订单")}[test_target]
         findings.append(
-            f"{contributor.segment} 的访问占比检验（traffic_share，{contributor.test_method}）"
-            f"原始 p = {contributor.p_value:.3g}，目标日样本 {row.get('current_sample_n')} 次访问，"
-            f"历史合并样本 {row.get('baseline_sample_n')} 次访问{alpha_note} [{source.evidence_id}]。"
+            f"{contributor.segment} 的{term}检验（{test_target}，{contributor.test_method}）"
+            f"原始 p = {contributor.p_value:.3g}，目标日样本 {row.get('current_sample_n')} {unit}，"
+            f"历史合并样本 {row.get('baseline_sample_n')} {unit}{alpha_note} [{source.evidence_id}]。"
             "历史日合并后，日间波动可能影响这一检验的 p 值。"
         )
+        if test_target in ("cvr", "segment_aov"):
+            rate_key = "segment_cvr" if test_target == "cvr" else "order_mean"
+            before, now = row.get(f"baseline_{rate_key}"), row.get(f"current_{rate_key}")
+            if type(before) in (int, float) and type(now) in (int, float):
+                old = f"{before:.2%}" if test_target == "cvr" else f"{before:,.2f} 元"
+                new = f"{now:.2%}" if test_target == "cvr" else f"{now:,.2f} 元"
+                findings.append(f"{contributor.segment} 的分组{term}由 {old} 变为 {new} [{source.evidence_id}]。")
         break
     for item in report.evidence_list:
-        if item.execution_status != "success" or item.parameters.get("purpose") != "ad_spend":
+        if item.execution_status != "success":
+            continue
+        if item.tool_name == "paid_roas_decomposition":
+            findings.extend(_render_paid_roas(item))
+        if item.parameters.get("purpose") == "traffic_shift":
+            for channel in summarize_traffic_shift(item):
+                spend_text = ""
+                if channel["baseline_ad_spend"] is not None and channel["current_ad_spend"] is not None:
+                    spend_text = f"，广告花费由 {channel['baseline_ad_spend']:,.2f} 元变为 {channel['current_ad_spend']:,.2f} 元"
+                findings.append(
+                    f"{channel['channel_id']} 的访问量相对历史日均变化 {channel['traffic_delta']:+,.1f} 次"
+                    f"{spend_text} [{item.evidence_id}]。"
+                )
+        if item.parameters.get("purpose") != "ad_spend":
             continue
         if spend := summarize_ad_spend(item):
             findings.append(
@@ -220,6 +324,153 @@ def _check_decomposition(report: DiagnosisReport, source: ToolEvidence, errors: 
         or report.attribution_baseline_evidence_id != result.evidence_id
     ):
         errors.append("The attribution baseline does not match the decomposition baseline.")
+
+
+def _check_welch(source: ToolEvidence, errors: list[str]) -> None:
+    window = source.comparison_window
+    dates = window.get("baseline_dates")
+    if (
+        source.parameters.get("metric") != "aov" or source.parameters.get("significance_target") != "segment_aov"
+        or source.parameters.get("variance_ddof") != 1 or not isinstance(dates, list)
+        or not isinstance(source.parameters.get("sample_sql"), str)
+        or source.parameters.get("sample_bindings") != [window.get("target_date"), *dates, window.get("target_date")]
+    ):
+        errors.append(f"Welch sample provenance is invalid in {source.evidence_id}.")
+        return
+
+    def sample(row: EvidenceRecord, period: str) -> OrderSample:
+        n = row.get(f"{period}_sample_n")
+        centre = row.get(f"{period}_order_mean")
+        variance = row.get(f"{period}_order_variance")
+        if type(n) is not int or n < 0:
+            raise ValueError("Invalid order count.")
+        for value, required in ((centre, n > 0), (variance, n > 1)):
+            if required and (type(value) not in (int, float) or not isfinite(value) or value < 0):
+                raise ValueError("Invalid order sample statistics.")
+            if not required and value is not None:
+                raise ValueError("Invalid statistics for an empty or singleton sample.")
+        return OrderSample(n, centre, variance)
+
+    for row in source.preview_rows:
+        try:
+            result = welch_from_samples(sample(row, "current"), sample(row, "baseline"))
+        except ValueError:
+            errors.append(f"Welch sample statistics are invalid for {row.get('segment')}.")
+            continue
+        alpha = source.summary_metrics.get("adjusted_alpha")
+        if (
+            row.get("test_method") != result.test_method or not _same_value(row.get("p_value"), result.p_value)
+            or type(alpha) not in (float, int) or not 0 < alpha <= ALPHA
+            or row.get("is_significant") is not (result.p_value is not None and result.p_value < alpha)
+        ):
+            errors.append(f"Welch p-value or significance does not reproduce for {row.get('segment')}.")
+
+
+def _check_scan(
+    scan: ToolEvidence, sources: dict[str, ToolEvidence], report: DiagnosisReport, registry: dict[str, Any], errors: list[str],
+) -> None:
+    ids = scan.parameters.get("ranking_ids")
+    metric = scan.parameters.get("metric")
+    definition = registry["metrics"].get(metric) if isinstance(metric, str) else None
+    focus = scan.summary_metrics.get("focus_evidence_id")
+    if definition is None or not isinstance(ids, list) or not all(isinstance(key, str) and key in sources for key in ids):
+        errors.append("The dimension scan requires successful metric-specific rankings.")
+        return
+    ranks = [sources[key] for key in ids]
+    dimensions = [source.parameters.get("dimension") for source in ranks]
+    if dimensions != definition["dimensions"] or any(
+        source.tool_name != "dimension_contribution" or source.parameters.get("metric") != metric
+        or source.comparison_window != scan.comparison_window or source.filters_applied != scan.filters_applied
+        for source in ranks
+    ):
+        errors.append("Dimension scan rankings have inconsistent scope or observation dates.")
+        return
+    chosen = sources.get(focus) if isinstance(focus, str) else None
+    if (
+        chosen is None or focus not in ids or any(item.evidence_id != focus for item in report.top_contributors)
+        or scan.summary_metrics.get("focus_dimension") != chosen.parameters.get("dimension")
+    ):
+        errors.append("The report must use the selected dimension ranking.")
+    counts = [source.summary_metrics.get("local_test_count") for source in ranks]
+    if any(type(count) is not int or count < 0 for count in counts):
+        errors.append("The dimension scan has invalid planned test counts.")
+        return
+    family = sum(counts)
+    alpha = ALPHA / family if family else None
+    if scan.summary_metrics.get("planned_test_count") != family or scan.summary_metrics.get("adjusted_alpha") != alpha:
+        errors.append("The dimension scan must use one multiple-testing family.")
+    for source in ranks:
+        test_target = source.parameters.get("significance_target")
+        expected_local = source.summary_metrics.get("segment_count") if test_target else 0
+        if (
+            source.summary_metrics.get("planned_test_count") != family or source.summary_metrics.get("adjusted_alpha") != alpha
+            or source.summary_metrics.get("local_test_count") != expected_local
+        ):
+            errors.append(f"{source.evidence_id} disagrees with the scan's multiple-testing family.")
+        for row in source.preview_rows:
+            p = row.get("p_value")
+            tested = type(p) in (float, int) and alpha is not None and 0 <= p < alpha
+            if row.get("is_significant") is not tested:
+                errors.append(f"Significance disagrees with the scan threshold in {source.evidence_id}.")
+    channel = next((rank for rank in ranks if rank.parameters["dimension"] == "channel_id"), None)
+    targets = traffic_shift_targets(channel) if channel is not None else []
+    if scan.parameters.get("traffic_targets") != targets:
+        errors.append("The traffic drill-down targets must follow the corrected channel signals.")
+    if targets and not any(
+        item.parameters.get("purpose") == "traffic_shift" and item.parameters.get("ranking_id") == channel.evidence_id
+        for item in sources.values()
+    ):
+        errors.append("Both traffic shifts require executed drill-down evidence.")
+
+
+def _check_traffic_shift(source: ToolEvidence, sources: dict[str, ToolEvidence], errors: list[str]) -> None:
+    key = source.parameters.get("ranking_id")
+    ranking = sources.get(key) if isinstance(key, str) else None
+    targets = traffic_shift_targets(ranking) if ranking is not None else []
+    window = source.comparison_window
+    history = window.get("baseline_dates")
+    if (
+        source.tool_name != "safe_sql" or source.unit != "sessions, CNY"
+        or ranking is None or window != ranking.comparison_window or not isinstance(history, list)
+        or not targets or source.parameters.get("channel_ids") != targets
+    ):
+        errors.append("The traffic drill-down requires the two observed channel targets.")
+        return
+    dates = [window.get("target_date"), *history]
+    sql, _ = _bounded_select(traffic_shift_sql(len(history)))
+    if (
+        source.sql_query != sql or source.parameters.get("bindings") != [*targets, *dates]
+        or source.filters_applied != {"channel_ids": targets, "date": dates}
+    ):
+        errors.append("The traffic drill-down SQL or bindings do not match their evidence scope.")
+    summary = summarize_traffic_shift(source)
+    lookup = {row.get("segment"): row for row in ranking.preview_rows if isinstance(row.get("segment"), str)}
+    if not summary or any(
+        not _same_value(row["traffic_delta"], lookup[row["channel_id"]].get("traffic_delta")) for row in summary
+    ):
+        errors.append("Traffic drill-down sessions do not reconcile to the ranked observations.")
+
+
+def _check_paid_roas(source: ToolEvidence, scan: ToolEvidence | None, registry: dict[str, Any], errors: list[str]) -> None:
+    window = source.comparison_window
+    history = window.get("baseline_dates")
+    filters = {name: registry["filters"][name] for name in registry["aggregates"]["paid_valid_gmv"]["filters"]}
+    if (
+        scan is None or scan.parameters.get("metric") != "paid_roas" or scan.comparison_window != window
+        or source.unit != registry["metrics"]["paid_roas"]["unit"] or source.filters_applied != filters
+        or source.parameters.get("metric") != "paid_roas" or not isinstance(history, list)
+        or source.sql_query != paid_roas_query(registry, len(history) + 1)
+        or source.parameters.get("bindings") != [window.get("target_date"), *history, window.get("target_date")]
+    ):
+        errors.append("Paid ROAS decomposition has invalid aligned evidence.")
+        return
+    try:
+        summary, channels = summarize_paid_roas(source.preview_rows)
+    except (ValueError, OverflowError):
+        errors.append("Paid ROAS findings require defined, closing channel effects.")
+        return
+    if summary != source.summary_metrics or channels != source.preview_rows:
+        errors.append("Paid ROAS effects or channel rankings do not match the aligned inputs.")
 
 
 def validate_diagnosis_report(report: DiagnosisReport) -> tuple[bool, list[str]]:
@@ -313,10 +564,22 @@ def validate_diagnosis_report(report: DiagnosisReport) -> tuple[bool, list[str]]
             errors.append(f"Contributor {contributor.segment} has a share without a nonzero denominator.")
         if contributor.p_value is not None:
             significance_target = source.summary_metrics.get("significance_target")
-            if source.parameters.get("significance_target") != significance_target or significance_target not in ("traffic_share", "cvr"):
+            if source.parameters.get("significance_target") != significance_target or significance_target not in ("traffic_share", "cvr", "segment_aov"):
                 errors.append(f"Contributor {contributor.segment} has an unspecified significance target.")
         if contributor.dimension == "channel_id":
             windows[contributor.segment] = source.comparison_window
+
+    if report.status == "completed":
+        scan = next((item for item in reversed(list(sources.values())) if item.tool_name == "dimension_scan"), None)
+        if scan is not None:
+            _check_scan(scan, sources, report, registry, errors)
+        for source in sources.values():
+            if source.tool_name == "dimension_contribution" and source.parameters.get("metric") == "aov":
+                _check_welch(source, errors)
+            if source.parameters.get("purpose") == "traffic_shift":
+                _check_traffic_shift(source, sources, errors)
+            if source.tool_name == "paid_roas_decomposition":
+                _check_paid_roas(source, scan, registry, errors)
 
     for source in sources.values():
         if source.parameters.get("purpose") != "ad_spend":

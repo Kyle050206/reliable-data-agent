@@ -19,7 +19,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import JsonValue
 
-from src.agent.nodes import DiagnosisNodes, FallbackEvent
+from src.agent.nodes import DiagnosisNodes, FallbackEvent, RejectedDraft
 from src.agent.prompts import TOKEN_FIELDS, DeterministicPlanner, ModelCall, OpenAICompatiblePlanner, PlannerAdapter
 from src.contracts.schemas import AgentState, DiagnosisReport, DiagnosisRequest, EvidenceRecord, ToolEvidence
 from src.monitoring.anomaly_detector import detect_anomaly
@@ -28,6 +28,7 @@ from src.monitoring.dq_checks import BUSINESS_TIME_ZONE
 REPORTS_ROOT = Path(".cache/datapilot/reports")
 _SECRET_FIELDS = {"authorization", "proxy-authorization", "openai_api_key"}
 _AUTH_HEADER = re.compile(r"(?i)\b(?:proxy-)?authorization\s*:[^\r\n]*")
+_REJECTED_FRAGMENT_LIMIT = 240
 
 
 def _after_dq(state: AgentState) -> Literal["load_semantic_context", "halt_report"]:
@@ -38,11 +39,12 @@ def build_graph(
     db_path: str | PathLike[str], *,
     planner: PlannerAdapter | None = None, as_of: datetime | None = None,
     fallback_events: list[FallbackEvent] | None = None,
+    rejected_drafts: list[RejectedDraft] | None = None,
 ) -> CompiledStateGraph:
     """Compile the graph with a fixed database and an optional planning adapter."""
     nodes = DiagnosisNodes(
         db_path, planner if planner is not None else DeterministicPlanner(),
-        as_of=as_of, fallback_events=fallback_events,
+        as_of=as_of, fallback_events=fallback_events, rejected_drafts=rejected_drafts,
     )
     workflow = StateGraph(AgentState)
     workflow.add_node("dq_gate", nodes.dq_gate)
@@ -77,6 +79,8 @@ def render_markdown(report: DiagnosisReport) -> str:
         f"- 证据校验（Evidence validation）`{str(report.validation_passed).lower()}`",
         "", report.executive_summary, "",
     ]
+    if report.status == "completed" and report.validation_passed:
+        lines.extend(_verified_markdown_details(report))
     if report.unverified_hypotheses:
         lines.extend(["## 待核查 / Next checks", "", *[f"- {item}" for item in report.unverified_hypotheses], ""])
     lines.extend(["## 证据 / Evidence", ""])
@@ -85,6 +89,42 @@ def render_markdown(report: DiagnosisReport) -> str:
         if item.sql_query:
             lines.extend(["", "```sql", item.sql_query, "```", ""])
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _verified_markdown_details(report: DiagnosisReport) -> list[str]:
+    details: list[str] = []
+    channels = [item for item in report.top_contributors if item.dimension == "channel_id"]
+    if report.metric_decomposition is not None and channels:
+        details.extend([
+            "## GMV 渠道贡献 / GMV contribution by channel", "",
+            "| 渠道 | 历史日均（元） | 目标日（元） | GMV 贡献（元） | 占净变化 | 证据 |",
+            "| --- | ---: | ---: | ---: | ---: | --- |",
+        ])
+        for item in channels:
+            share = f"{item.contribution_pct:+.1%}" if item.contribution_pct is not None else "—"
+            details.append(
+                f"| `{item.segment}` | {item.baseline_val:,.2f} | {item.current_val:,.2f} | "
+                f"{item.contribution_value:+,.2f} | {share} | `{item.evidence_id}` |"
+            )
+        details.append("")
+
+    cost_split = next((
+        item for item in reversed(report.evidence_list)
+        if item.tool_name == "paid_roas_decomposition" and item.execution_status == "success"
+        and item.summary_metrics.get("dominant_factor") == "ad_spend" and item.preview_rows
+    ), None)
+    if cost_split is not None:
+        driver = cost_split.preview_rows[0]
+        share = driver.get("ad_spend_delta_share")
+        if type(share) in (int, float):
+            current = cost_split.summary_metrics["current_ad_spend"]
+            baseline = cost_split.summary_metrics["baseline_ad_spend"]
+            change = "增量" if current > baseline else "变动"
+            details.extend([
+                "## 描述性成本拆解（非统计假设检验）", "",
+                f"`{driver['channel_id']}` 占总花费{change} **{share:.1%}** [{cost_split.evidence_id}]。", "",
+            ])
+    return details
 
 
 def _tool_calls(evidence: Sequence[ToolEvidence]) -> list[EvidenceRecord]:
@@ -168,6 +208,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     key = None
     llm_calls: list[ModelCall] = []
     fallback_events: list[FallbackEvent] = []
+    rejected_drafts: list[RejectedDraft] = []
     planner = None
     if args.llm_model:
         key = os.environ.get("OPENAI_API_KEY")
@@ -189,7 +230,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             request_id=f"manual-{args.metric}-{args.date}", trigger_source="manual_query",
             metric_name=args.metric, target_date=args.date, user_question=args.question,
         )
-    state = build_graph(args.db, planner=planner, fallback_events=fallback_events).invoke({"request": request})
+    state = build_graph(
+        args.db, planner=planner, fallback_events=fallback_events, rejected_drafts=rejected_drafts,
+    ).invoke({"request": request})
     elapsed = perf_counter() - started
     report = state["draft_report"]
     sql_retry_count = state.get("sql_retry_count", 0)
@@ -207,6 +250,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         "status": report.status,
         "validation_passed": report.validation_passed,
         "validation_errors": state.get("validation_errors", []),
+        "rejected_drafts": [
+            {
+                "executive_summary": _redact_text(draft["executive_summary"], key)[:_REJECTED_FRAGMENT_LIMIT],
+                "unverified_hypotheses": [
+                    _redact_text(text, key)[:_REJECTED_FRAGMENT_LIMIT] for text in draft["unverified_hypotheses"]
+                ],
+            }
+            for draft in rejected_drafts
+        ],
         "sql_retry_count": sql_retry_count,
         "plan_steps": state.get("plan_steps", []),
         "tool_calls": _tool_calls(state["evidence_store"]),
