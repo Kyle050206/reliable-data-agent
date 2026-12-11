@@ -16,6 +16,7 @@ import streamlit as st
 from data.generate_data import SCENARIO_DATES
 from demo.cloud_runtime import MODEL, NoMonitorEvent, begin_run, demo_data
 from demo.nl_router import MAX_QUESTION_LENGTH, NLRouteResult
+from demo.replay_validation import validate_archived_report
 from src.contracts.schemas import DiagnosisReport, MetricName, ReportStatus, ToolEvidence
 from src.validation.evidence_checker import summarize_traffic_shift, validate_diagnosis_report
 
@@ -376,9 +377,11 @@ def _timeline(trace: ReplayTrace, *, verified: bool) -> None:
     st.caption(f"SQL 重试 {trace.sql_retry_count} · 格式重试 {trace.format_retry_count}")
 
 
-def _show_replay(replay: Replay) -> None:
+def _show_replay(replay: Replay, *, archived: bool = False) -> None:
     report, trace = replay.report, replay.trace
-    verified = report.validation_passed and validate_diagnosis_report(report)[0]
+    verified = report.validation_passed and (
+        validate_archived_report(report) if archived else validate_diagnosis_report(report)[0]
+    )
     status, color = STATUSES[report.status]
     if trace.execution_engine == "offline":
         source_label = "当前由离线确定性引擎响应"
@@ -561,7 +564,7 @@ def _playback_panel(reports_root: Path) -> None:
     )
     samples = find_replays(reports_root, SCENARIOS[case])
     if samples:
-        _show_replay(samples[0])
+        _show_replay(samples[0], archived=True)
     else:
         st.warning("这个场景的回放记录暂不可用。")
 

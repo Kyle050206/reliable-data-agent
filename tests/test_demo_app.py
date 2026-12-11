@@ -1,5 +1,7 @@
 """Exercise the single-question page and the bundled playback without a model key."""
 
+from dataclasses import replace
+from math import inf, nextafter
 from pathlib import Path
 
 import pytest
@@ -8,9 +10,10 @@ pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
 import app
-from demo import cloud_runtime
+from demo import cloud_runtime, replay_validation
 from src.agent import prompts
-from src.validation.evidence_checker import validate_diagnosis_report
+from src.tools.attribution import OrderSample
+from src.validation import evidence_checker
 
 
 def _no_http(*args: object, **kwargs: object) -> None:
@@ -52,13 +55,56 @@ def test_all_seven_bundled_replays_load_without_local_cache(tmp_path: Path, monk
         (record,) = app.find_replays(app.REPORTS_ROOT, scenario)
         assert record.directory.name == name
         assert record.trace.status == scenario.expected_status
-        assert record.report.validation_passed and validate_diagnosis_report(record.report)[0]
+        assert replay_validation.validate_archived_report(record.report)
         if scenario.expected_status == "halted_dq_issue":
             assert record.trace.llm_call_count == 0
         for artifact in ("report.json", "report.md", "trace.json"):
             contents = (record.directory / artifact).read_text(encoding="utf-8")
             assert "/Users/" not in contents and "Authorization: Bearer" not in contents
     assert not (tmp_path / ".cache").exists()
+
+
+@pytest.mark.parametrize("roundoff_only", [True, False], ids=["adjacent-float", "material-difference"])
+def test_archived_welch_allows_only_roundoff(monkeypatch: pytest.MonkeyPatch, roundoff_only: bool) -> None:
+    record = app.load_replay(app.REPORTS_ROOT / "S3")
+    assert record is not None
+    original_report = record.report.model_dump_json()
+    original_welch = evidence_checker.welch_from_samples
+
+    def changed_result(current: OrderSample, baseline: OrderSample):
+        result = original_welch(current, baseline)
+        if result.p_value is None:
+            return result
+        updated = nextafter(result.p_value, inf) if roundoff_only else result.p_value * 1.01
+        return replace(result, p_value=min(1.0, updated))
+
+    monkeypatch.setattr(evidence_checker, "welch_from_samples", changed_result)
+    monkeypatch.setattr(replay_validation, "welch_from_samples", changed_result)
+    assert not evidence_checker.validate_diagnosis_report(record.report)[0]
+    assert replay_validation.validate_archived_report(record.report) is roundoff_only
+    assert record.report.model_dump_json() == original_report
+
+
+def test_archived_welch_keeps_the_original_significance_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
+    record = app.load_replay(app.REPORTS_ROOT / "S3")
+    assert record is not None
+    report = record.report.model_copy(deep=True)
+    channel_rank = next(item for item in report.evidence_list if item.evidence_id.startswith("rank-aov-channel_id"))
+    row = next(item for item in channel_rank.preview_rows if item["p_value"] is not None and not item["is_significant"])
+    threshold = channel_rank.summary_metrics["adjusted_alpha"]
+    row["p_value"] = threshold
+    sample = OrderSample(row["current_sample_n"], row["current_order_mean"], row["current_order_variance"])
+    original_welch = evidence_checker.welch_from_samples
+
+    def crossed_boundary(current: OrderSample, baseline: OrderSample):
+        result = original_welch(current, baseline)
+        return replace(result, p_value=nextafter(threshold, 0.0)) if current == sample else result
+
+    monkeypatch.setattr(evidence_checker, "welch_from_samples", crossed_boundary)
+    monkeypatch.setattr(replay_validation, "welch_from_samples", crossed_boundary)
+    _, errors = evidence_checker.validate_diagnosis_report(report)
+    assert errors and all(error.startswith("Welch p-value or significance does not reproduce") for error in errors)
+    assert not replay_validation.validate_archived_report(report)
 
 
 def test_headless_renders_playback_evidence_halt_and_evaluation(page: AppTest) -> None:
