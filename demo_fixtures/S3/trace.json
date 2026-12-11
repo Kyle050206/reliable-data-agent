@@ -1,0 +1,70 @@
+{
+  "started_at": "2026-12-10T19:29:18.584898+08:00",
+  "elapsed_seconds": 10.12938458332792,
+  "request_id": "monitor-aov-2026-11-07",
+  "target_date": "2026-11-07",
+  "trigger_source": "auto_monitor",
+  "metric_name": "aov",
+  "model": "gpt-6-luna",
+  "status": "completed",
+  "validation_passed": true,
+  "sql_retry_count": 0,
+  "format_retry_count": 0,
+  "tool_calls": [
+    {
+      "step_id": 0,
+      "evidence_id": "dq-2026-11-07",
+      "tool_name": "dq_gate",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-aov-region_id-1-2026-11-07",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-aov-category-1-2026-11-07",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "dimension-scan-1-2026-11-07",
+      "tool_name": "dimension_scan",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "rank-aov-category-2-2026-11-07",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 0,
+      "evidence_id": "monitor-aov-2026-11-07",
+      "tool_name": "monitoring_baseline",
+      "execution_status": "success",
+      "is_retry": false
+    }
+  ],
+  "llm_call_count": 4,
+  "usage_reported_call_count": 4,
+  "prompt_tokens": 4868,
+  "completion_tokens": 871,
+  "total_tokens": 5739,
+  "fallback_used": false
+}

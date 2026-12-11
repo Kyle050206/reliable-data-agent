@@ -1,0 +1,990 @@
+{
+  "request_id": "manual-cvr-2026-10-28",
+  "event_id": null,
+  "status": "completed",
+  "dq_summary": {
+    "target_date": "2026-10-28",
+    "as_of": "2026-10-28T23:59:59.999999+08:00",
+    "dq_passed": true,
+    "failed_checks": [],
+    "table_checks": {
+      "fact_orders": {
+        "actual_rows": 359,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "order_id": {
+            "null_count": 0,
+            "population": 359,
+            "null_rate": 0.0
+          },
+          "order_status": {
+            "null_count": 0,
+            "population": 359,
+            "null_rate": 0.0
+          },
+          "is_test_account": {
+            "null_count": 0,
+            "population": 359,
+            "null_rate": 0.0
+          },
+          "order_amount": {
+            "null_count": 0,
+            "population": 338,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 338,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 338,
+            "null_rate": 0.0
+          },
+          "paid_date": {
+            "null_count": 0,
+            "population": 338,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 359,
+        "expected_min_rows": 359,
+        "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_traffic": {
+        "actual_rows": 150,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "sessions": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "category": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 150,
+        "expected_min_rows": 150,
+        "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_ad_spend": {
+        "actual_rows": 18,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "ad_spend": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 18,
+        "expected_min_rows": 18,
+        "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+        "passed": true
+      }
+    },
+    "reason_summary": "All requested daily partitions passed data quality checks.",
+    "evidence_id": "dq-2026-10-28"
+  },
+  "executive_summary": "相较合格历史基线，CVR 有所下降；east 是细分项中贡献最突出的观察项，其转化率差异通过了显著性检验。这些观察仅说明与本次检验目标相关的差异，不代表已确认原因。\n监控基线（同星期中位数）为 0.04 ratio [monitor-cvr-2026-10-28]。\n贡献最高的细分项 east 变动 -0.45 pct_points，占净变化 +72.96% [rank-cvr-region_id-1-2026-10-28]。\neast 的转化率检验（cvr，two_proportion_z）原始 p = 1.33e-06，目标日样本 2666 次访问，历史合并样本 15840 次访问，校正阈值 0.003125 [rank-cvr-region_id-1-2026-10-28]。历史日合并后，日间波动可能影响这一检验的 p 值。\neast 的分组转化率由 3.78% 变为 1.91% [rank-cvr-region_id-1-2026-10-28]。",
+  "monitoring_baseline": 0.03647636221213679,
+  "monitoring_baseline_evidence_id": "monitor-cvr-2026-10-28",
+  "attribution_baseline": null,
+  "attribution_baseline_evidence_id": null,
+  "metric_decomposition": null,
+  "top_contributors": [
+    {
+      "dimension": "region_id",
+      "segment": "east",
+      "current_val": 0.4555605180884323,
+      "baseline_val": 0.9044709298808155,
+      "contribution_value": -0.4489104117923832,
+      "contribution_pct": 0.7295605963230536,
+      "p_value": 1.3251727055511533e-06,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    },
+    {
+      "dimension": "region_id",
+      "segment": "southwest",
+      "current_val": 0.3305046895935686,
+      "baseline_val": 0.46887289007199473,
+      "contribution_value": -0.1383682004784261,
+      "contribution_pct": 0.2248733471120199,
+      "p_value": 0.04180211003023722,
+      "test_method": "two_proportion_z",
+      "is_significant": false,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    },
+    {
+      "dimension": "region_id",
+      "segment": "central",
+      "current_val": 0.46449307726663686,
+      "baseline_val": 0.5475225361485874,
+      "contribution_value": -0.08302945888195044,
+      "contribution_pct": 0.13493788502796322,
+      "p_value": 0.27204356933423846,
+      "test_method": "two_proportion_z",
+      "is_significant": false,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    },
+    {
+      "dimension": "region_id",
+      "segment": "south",
+      "current_val": 0.6610093791871372,
+      "baseline_val": 0.6972593623328696,
+      "contribution_value": -0.036249983145732384,
+      "contribution_pct": 0.0589127777520394,
+      "p_value": 0.606465028562333,
+      "test_method": "two_proportion_z",
+      "is_significant": false,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    },
+    {
+      "dimension": "region_id",
+      "segment": "northwest",
+      "current_val": 0.46449307726663686,
+      "baseline_val": 0.4234980942585759,
+      "contribution_value": 0.04099498300806105,
+      "contribution_pct": -0.06662426057394896,
+      "p_value": 0.5386974673665722,
+      "test_method": "two_proportion_z",
+      "is_significant": false,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    },
+    {
+      "dimension": "region_id",
+      "segment": "north",
+      "current_val": 0.6431442608307281,
+      "baseline_val": 0.5928973319620062,
+      "contribution_value": 0.05024692886872183,
+      "contribution_pct": -0.08166034564112719,
+      "p_value": 0.5343208096776526,
+      "test_method": "two_proportion_z",
+      "is_significant": false,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28"
+    }
+  ],
+  "confidence_level": "medium",
+  "evidence_list": [
+    {
+      "evidence_id": "dq-2026-10-28",
+      "step_id": 0,
+      "tool_name": "dq_gate",
+      "parameters": {
+        "tables": [
+          "fact_orders",
+          "fact_traffic",
+          "fact_ad_spend"
+        ]
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "data_date": "2026-10-28"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "rows",
+      "summary_metrics": {
+        "fact_orders.actual_rows": 359,
+        "fact_orders.logged_rows": 359,
+        "fact_orders.expected_min_rows": 359,
+        "fact_orders.duplicate_rows": 0,
+        "fact_traffic.actual_rows": 150,
+        "fact_traffic.logged_rows": 150,
+        "fact_traffic.expected_min_rows": 150,
+        "fact_traffic.duplicate_rows": 0,
+        "fact_ad_spend.actual_rows": 18,
+        "fact_ad_spend.logged_rows": 18,
+        "fact_ad_spend.expected_min_rows": 18,
+        "fact_ad_spend.duplicate_rows": 0,
+        "dq_passed": 1
+      },
+      "preview_rows": [
+        {
+          "target_date": "2026-10-28",
+          "as_of": "2026-10-28T23:59:59.999999+08:00",
+          "dq_passed": true,
+          "failed_checks": [],
+          "table_checks": {
+            "fact_orders": {
+              "actual_rows": 359,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "order_id": {
+                  "null_count": 0,
+                  "population": 359,
+                  "null_rate": 0.0
+                },
+                "order_status": {
+                  "null_count": 0,
+                  "population": 359,
+                  "null_rate": 0.0
+                },
+                "is_test_account": {
+                  "null_count": 0,
+                  "population": 359,
+                  "null_rate": 0.0
+                },
+                "order_amount": {
+                  "null_count": 0,
+                  "population": 338,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 338,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 338,
+                  "null_rate": 0.0
+                },
+                "paid_date": {
+                  "null_count": 0,
+                  "population": 338,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 359,
+              "expected_min_rows": 359,
+              "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_traffic": {
+              "actual_rows": 150,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "sessions": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "category": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 150,
+              "expected_min_rows": 150,
+              "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_ad_spend": {
+              "actual_rows": 18,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "ad_spend": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 18,
+              "expected_min_rows": 18,
+              "refresh_timestamp": "2026-10-28T23:00:00+08:00",
+              "passed": true
+            }
+          },
+          "reason_summary": "All requested daily partitions passed data quality checks.",
+          "evidence_id": "dq-2026-10-28"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-28",
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "dimension": "channel_id",
+        "metric": "cvr",
+        "significance_target": "cvr"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.channel_id, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.channel_id), denominator AS (SELECT t.date AS metric_date, t.channel_id, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.channel_id)\n        SELECT metric_date, channel_id, COALESCE(numerator.valid_orders, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, channel_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "pct_points",
+      "summary_metrics": {
+        "total_delta": -0.6153161424217093,
+        "segment_count": 5,
+        "significance_target": "cvr",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "channel_id",
+          "segment": "paid_feed",
+          "current_val": 1.3220187583742744,
+          "baseline_val": 1.5881178534696596,
+          "contribution_value": -0.26609909509538515,
+          "contribution_pct": 0.432459148638771,
+          "p_value": 0.029411482122886985,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+          "current_segment_cvr": 0.030014195903467857,
+          "baseline_segment_cvr": 0.036205648081100654,
+          "current_sample_n": 4931,
+          "baseline_sample_n": 29001
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "social_kol",
+          "current_val": 0.3573023671281822,
+          "baseline_val": 0.5142476858854136,
+          "contribution_value": -0.15694531875723128,
+          "contribution_pct": 0.2550645236439583,
+          "p_value": 0.027579364738061003,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+          "current_segment_cvr": 0.025493945188017845,
+          "baseline_segment_cvr": 0.03653556845046207,
+          "current_sample_n": 1569,
+          "baseline_sample_n": 9306
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "organic_search",
+          "current_val": 0.41983028137561407,
+          "baseline_val": 0.508197713110291,
+          "contribution_value": -0.08836743173467689,
+          "contribution_pct": 0.14361305618748732,
+          "p_value": 0.21548607553129728,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+          "current_segment_cvr": 0.03122923588039867,
+          "baseline_segment_cvr": 0.03772737480350326,
+          "current_sample_n": 1505,
+          "baseline_sample_n": 8906
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "paid_search",
+          "current_val": 0.6163465832961144,
+          "baseline_val": 0.703309335107992,
+          "contribution_value": -0.08696275181187768,
+          "contribution_pct": 0.141330197302507,
+          "p_value": 0.30119702090243683,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+          "current_segment_cvr": 0.0319740500463392,
+          "baseline_segment_cvr": 0.03644486245003527,
+          "current_sample_n": 2158,
+          "baseline_sample_n": 12759
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "direct_repeat",
+          "current_val": 0.3037070120589549,
+          "baseline_val": 0.3206485570814931,
+          "contribution_value": -0.016941545022538244,
+          "contribution_pct": 0.02753307422727631,
+          "p_value": 0.7988999486621957,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+          "current_segment_cvr": 0.03294573643410853,
+          "baseline_segment_cvr": 0.034505208333333336,
+          "current_sample_n": 1032,
+          "baseline_sample_n": 6144
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-28",
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "dimension": "region_id",
+        "metric": "cvr",
+        "significance_target": "cvr"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.region_id, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.region_id), denominator AS (SELECT t.date AS metric_date, t.region_id, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.region_id)\n        SELECT metric_date, region_id, COALESCE(numerator.valid_orders, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, region_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "pct_points",
+      "summary_metrics": {
+        "total_delta": -0.6153161424217093,
+        "segment_count": 6,
+        "significance_target": "cvr",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 6
+      },
+      "preview_rows": [
+        {
+          "dimension": "region_id",
+          "segment": "east",
+          "current_val": 0.4555605180884323,
+          "baseline_val": 0.9044709298808155,
+          "contribution_value": -0.4489104117923832,
+          "contribution_pct": 0.7295605963230536,
+          "p_value": 1.3251727055511533e-06,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.019129782445611403,
+          "baseline_segment_cvr": 0.03775252525252525,
+          "current_sample_n": 2666,
+          "baseline_sample_n": 15840
+        },
+        {
+          "dimension": "region_id",
+          "segment": "southwest",
+          "current_val": 0.3305046895935686,
+          "baseline_val": 0.46887289007199473,
+          "contribution_value": -0.1383682004784261,
+          "contribution_pct": 0.2248733471120199,
+          "p_value": 0.04180211003023722,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.02565880721220527,
+          "baseline_segment_cvr": 0.03627003627003627,
+          "current_sample_n": 1442,
+          "baseline_sample_n": 8547
+        },
+        {
+          "dimension": "region_id",
+          "segment": "central",
+          "current_val": 0.46449307726663686,
+          "baseline_val": 0.5475225361485874,
+          "contribution_value": -0.08302945888195044,
+          "contribution_pct": 0.13493788502796322,
+          "p_value": 0.27204356933423846,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.031137724550898204,
+          "baseline_segment_cvr": 0.0365324452517913,
+          "current_sample_n": 1670,
+          "baseline_sample_n": 9909
+        },
+        {
+          "dimension": "region_id",
+          "segment": "south",
+          "current_val": 0.6610093791871372,
+          "baseline_val": 0.6972593623328696,
+          "contribution_value": -0.036249983145732384,
+          "contribution_pct": 0.0589127777520394,
+          "p_value": 0.606465028562333,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.034402603440260346,
+          "baseline_segment_cvr": 0.03665129591349976,
+          "current_sample_n": 2151,
+          "baseline_sample_n": 12578
+        },
+        {
+          "dimension": "region_id",
+          "segment": "northwest",
+          "current_val": 0.46449307726663686,
+          "baseline_val": 0.4234980942585759,
+          "contribution_value": 0.04099498300806105,
+          "contribution_pct": -0.06662426057394896,
+          "p_value": 0.5386974673665722,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.041969330104923326,
+          "baseline_segment_cvr": 0.03831941973450116,
+          "current_sample_n": 1239,
+          "baseline_sample_n": 7307
+        },
+        {
+          "dimension": "region_id",
+          "segment": "north",
+          "current_val": 0.6431442608307281,
+          "baseline_val": 0.5928973319620062,
+          "contribution_value": 0.05024692886872183,
+          "contribution_pct": -0.08166034564112719,
+          "p_value": 0.5343208096776526,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+          "current_segment_cvr": 0.03552047360631475,
+          "baseline_segment_cvr": 0.03284457478005865,
+          "current_sample_n": 2027,
+          "baseline_sample_n": 11935
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-cvr-category-1-2026-10-28",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-28",
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "dimension": "category",
+        "metric": "cvr",
+        "significance_target": "cvr"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, product.category, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category), denominator AS (SELECT t.date AS metric_date, t.category, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.category)\n        SELECT metric_date, category, COALESCE(numerator.valid_orders, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, category)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "pct_points",
+      "summary_metrics": {
+        "total_delta": -0.6153161424217093,
+        "segment_count": 5,
+        "significance_target": "cvr",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "category",
+          "segment": "home",
+          "current_val": 0.5359535506922734,
+          "baseline_val": 0.8076713654788554,
+          "contribution_value": -0.271717814786582,
+          "contribution_pct": 0.4415905841786923,
+          "p_value": 0.001977871777824471,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-cvr-category-1-2026-10-28",
+          "current_segment_cvr": 0.024380333197887037,
+          "baseline_segment_cvr": 0.036769262549060114,
+          "current_sample_n": 2461,
+          "baseline_sample_n": 14523
+        },
+        {
+          "dimension": "category",
+          "segment": "beauty",
+          "current_val": 0.5716837874050915,
+          "baseline_val": 0.7063343214955533,
+          "contribution_value": -0.1346505340904617,
+          "contribution_pct": 0.21883146696024505,
+          "p_value": 0.10614939405487635,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-category-1-2026-10-28",
+          "current_segment_cvr": 0.031714568880079286,
+          "baseline_segment_cvr": 0.039158141874895185,
+          "current_sample_n": 2018,
+          "baseline_sample_n": 11926
+        },
+        {
+          "dimension": "category",
+          "segment": "electronics",
+          "current_val": 0.6967396158999553,
+          "baseline_val": 0.7970839131223909,
+          "contribution_value": -0.10034429722243561,
+          "contribution_pct": 0.16307762840010828,
+          "p_value": 0.26156234071114337,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-category-1-2026-10-28",
+          "current_segment_cvr": 0.031668696711327646,
+          "baseline_segment_cvr": 0.036197541039906585,
+          "current_sample_n": 2463,
+          "baseline_sample_n": 14559
+        },
+        {
+          "dimension": "category",
+          "segment": "apparel",
+          "current_val": 0.6074140241179098,
+          "baseline_val": 0.6957468691390889,
+          "contribution_value": -0.0883328450211791,
+          "contribution_pct": 0.14355684652368478,
+          "p_value": 0.28429941745714293,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-category-1-2026-10-28",
+          "current_segment_cvr": 0.03034359660865685,
+          "baseline_segment_cvr": 0.03478523895946763,
+          "current_sample_n": 2241,
+          "baseline_sample_n": 13224
+        },
+        {
+          "dimension": "category",
+          "segment": "food",
+          "current_val": 0.6074140241179098,
+          "baseline_val": 0.6276846754189606,
+          "contribution_value": -0.020270651301050834,
+          "contribution_pct": 0.032943473937269575,
+          "p_value": 0.7991271301568882,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-category-1-2026-10-28",
+          "current_segment_cvr": 0.033797216699801194,
+          "baseline_segment_cvr": 0.03492090205318075,
+          "current_sample_n": 2012,
+          "baseline_sample_n": 11884
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "dimension-scan-1-2026-10-28",
+      "step_id": 1,
+      "tool_name": "dimension_scan",
+      "parameters": {
+        "metric": "cvr",
+        "ranking_ids": [
+          "rank-cvr-channel_id-1-2026-10-28",
+          "rank-cvr-region_id-1-2026-10-28",
+          "rank-cvr-category-1-2026-10-28"
+        ],
+        "traffic_targets": []
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "pct_points",
+      "summary_metrics": {
+        "focus_evidence_id": "rank-cvr-region_id-1-2026-10-28",
+        "focus_dimension": "region_id",
+        "focus_segment": "east",
+        "selection_score": 0.2525953451486277,
+        "planned_test_count": 16,
+        "adjusted_alpha": 0.003125,
+        "min_traffic_relative_change": null
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+      "step_id": 2,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-28",
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "dimension": "region_id",
+        "metric": "cvr",
+        "significance_target": "cvr"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.region_id, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.region_id), denominator AS (SELECT t.date AS metric_date, t.region_id, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.region_id)\n        SELECT metric_date, region_id, COALESCE(numerator.valid_orders, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, region_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "pct_points",
+      "summary_metrics": {
+        "total_delta": -0.6153161424217093,
+        "segment_count": 6,
+        "significance_target": "cvr",
+        "planned_test_count": 6,
+        "tested_family_size": 6,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.008333333333333333
+      },
+      "preview_rows": [
+        {
+          "dimension": "region_id",
+          "segment": "east",
+          "current_val": 0.4555605180884323,
+          "baseline_val": 0.9044709298808155,
+          "contribution_value": -0.4489104117923832,
+          "contribution_pct": 0.7295605963230536,
+          "p_value": 1.3251727055511533e-06,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.019129782445611403,
+          "baseline_segment_cvr": 0.03775252525252525,
+          "current_sample_n": 2666,
+          "baseline_sample_n": 15840
+        },
+        {
+          "dimension": "region_id",
+          "segment": "southwest",
+          "current_val": 0.3305046895935686,
+          "baseline_val": 0.46887289007199473,
+          "contribution_value": -0.1383682004784261,
+          "contribution_pct": 0.2248733471120199,
+          "p_value": 0.04180211003023722,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.02565880721220527,
+          "baseline_segment_cvr": 0.03627003627003627,
+          "current_sample_n": 1442,
+          "baseline_sample_n": 8547
+        },
+        {
+          "dimension": "region_id",
+          "segment": "central",
+          "current_val": 0.46449307726663686,
+          "baseline_val": 0.5475225361485874,
+          "contribution_value": -0.08302945888195044,
+          "contribution_pct": 0.13493788502796322,
+          "p_value": 0.27204356933423846,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.031137724550898204,
+          "baseline_segment_cvr": 0.0365324452517913,
+          "current_sample_n": 1670,
+          "baseline_sample_n": 9909
+        },
+        {
+          "dimension": "region_id",
+          "segment": "south",
+          "current_val": 0.6610093791871372,
+          "baseline_val": 0.6972593623328696,
+          "contribution_value": -0.036249983145732384,
+          "contribution_pct": 0.0589127777520394,
+          "p_value": 0.606465028562333,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.034402603440260346,
+          "baseline_segment_cvr": 0.03665129591349976,
+          "current_sample_n": 2151,
+          "baseline_sample_n": 12578
+        },
+        {
+          "dimension": "region_id",
+          "segment": "northwest",
+          "current_val": 0.46449307726663686,
+          "baseline_val": 0.4234980942585759,
+          "contribution_value": 0.04099498300806105,
+          "contribution_pct": -0.06662426057394896,
+          "p_value": 0.5386974673665722,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.041969330104923326,
+          "baseline_segment_cvr": 0.03831941973450116,
+          "current_sample_n": 1239,
+          "baseline_sample_n": 7307
+        },
+        {
+          "dimension": "region_id",
+          "segment": "north",
+          "current_val": 0.6431442608307281,
+          "baseline_val": 0.5928973319620062,
+          "contribution_value": 0.05024692886872183,
+          "contribution_pct": -0.08166034564112719,
+          "p_value": 0.5343208096776526,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+          "current_segment_cvr": 0.03552047360631475,
+          "baseline_segment_cvr": 0.03284457478005865,
+          "current_sample_n": 2027,
+          "baseline_sample_n": 11935
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "monitor-cvr-2026-10-28",
+      "step_id": 0,
+      "tool_name": "monitoring_baseline",
+      "parameters": {
+        "metric": "cvr",
+        "bindings_per_day": 2,
+        "method": "same_weekday_median"
+      },
+      "sql_query": "SELECT valid_orders / NULLIF(sessions, 0) FROM (SELECT COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date = ? AND o.order_status = 'paid' AND o.is_test_account = FALSE) AS valid_orders_daily CROSS JOIN (SELECT SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date = ?) AS sessions_daily",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-28",
+        "baseline_dates": [
+          "2026-10-21",
+          "2026-10-14",
+          "2026-10-07",
+          "2026-09-30",
+          "2026-09-23",
+          "2026-09-16"
+        ],
+        "as_of": "2026-10-28T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "monitoring_baseline": 0.03647636221213679,
+        "current_value": 0.0301920500223314,
+        "robust_z_score": -2.2603155649860662,
+        "delta_pct": -0.17228450998642655
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    }
+  ],
+  "unverified_hypotheses": [
+    "可核查付费渠道的预算和投放状态，判断其是否与 east 的表现变化相对应。",
+    "可检查 east 的流量来源与受众构成，确认是否存在结构变化。",
+    "可复核 east 的转化追踪与落地页体验，排查测量或流程问题。"
+  ],
+  "validation_passed": true
+}

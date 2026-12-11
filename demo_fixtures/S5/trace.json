@@ -1,0 +1,77 @@
+{
+  "started_at": "2026-12-10T19:29:42.877743+08:00",
+  "elapsed_seconds": 18.20072079123929,
+  "request_id": "monitor-paid_roas-2026-11-16",
+  "target_date": "2026-11-16",
+  "trigger_source": "auto_monitor",
+  "metric_name": "paid_roas",
+  "model": "gpt-6-luna",
+  "status": "completed",
+  "validation_passed": true,
+  "sql_retry_count": 0,
+  "format_retry_count": 0,
+  "tool_calls": [
+    {
+      "step_id": 0,
+      "evidence_id": "dq-2026-11-16",
+      "tool_name": "dq_gate",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-paid_roas-region_id-1-2026-11-16",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "dimension-scan-1-2026-11-16",
+      "tool_name": "dimension_scan",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "paid-roas-1-2026-11-16",
+      "tool_name": "paid_roas_decomposition",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "ad-spend-2-2026-11-16",
+      "tool_name": "safe_sql",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 3,
+      "evidence_id": "ad-spend-3-2026-11-16",
+      "tool_name": "safe_sql",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 0,
+      "evidence_id": "monitor-paid_roas-2026-11-16",
+      "tool_name": "monitoring_baseline",
+      "execution_status": "success",
+      "is_retry": false
+    }
+  ],
+  "llm_call_count": 5,
+  "usage_reported_call_count": 5,
+  "prompt_tokens": 7854,
+  "completion_tokens": 1803,
+  "total_tokens": 9657,
+  "fallback_used": false
+}

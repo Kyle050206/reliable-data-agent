@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-12-10T00:54:47.010623+08:00",
+  "elapsed_seconds": 0.1391414161771536,
+  "request_id": "manual-gmv-2026-11-19",
+  "target_date": "2026-11-19",
+  "trigger_source": "manual_query",
+  "metric_name": "gmv",
+  "model": "gpt-6-luna",
+  "status": "halted_dq_issue",
+  "validation_passed": true,
+  "sql_retry_count": 0,
+  "tool_calls": [
+    {
+      "step_id": 0,
+      "evidence_id": "dq-2026-11-19",
+      "tool_name": "dq_gate",
+      "execution_status": "success",
+      "is_retry": false
+    }
+  ],
+  "llm_call_count": 0,
+  "usage_reported_call_count": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "total_tokens": 0,
+  "fallback_used": false
+}

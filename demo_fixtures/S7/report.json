@@ -1,0 +1,295 @@
+{
+  "request_id": "manual-gmv-2026-11-23",
+  "event_id": null,
+  "status": "halted_dq_issue",
+  "dq_summary": {
+    "target_date": "2026-11-23",
+    "as_of": "2026-11-23T23:59:59.999999+08:00",
+    "dq_passed": false,
+    "failed_checks": [
+      {
+        "table": "fact_orders",
+        "check": "duplicate_order_id",
+        "message": "fact_orders has 375 repeated order_id rows."
+      }
+    ],
+    "table_checks": {
+      "fact_orders": {
+        "actual_rows": 800,
+        "duplicate_rows": 375,
+        "null_checks": {
+          "order_id": {
+            "null_count": 0,
+            "population": 800,
+            "null_rate": 0.0
+          },
+          "order_status": {
+            "null_count": 0,
+            "population": 800,
+            "null_rate": 0.0
+          },
+          "is_test_account": {
+            "null_count": 0,
+            "population": 800,
+            "null_rate": 0.0
+          },
+          "order_amount": {
+            "null_count": 0,
+            "population": 735,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 735,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 735,
+            "null_rate": 0.0
+          },
+          "paid_date": {
+            "null_count": 0,
+            "population": 735,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 800,
+        "expected_min_rows": 425,
+        "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+        "passed": false
+      },
+      "fact_traffic": {
+        "actual_rows": 150,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "sessions": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "category": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 150,
+        "expected_min_rows": 150,
+        "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_ad_spend": {
+        "actual_rows": 18,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "ad_spend": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 18,
+        "expected_min_rows": 18,
+        "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+        "passed": true
+      }
+    },
+    "reason_summary": "fact_orders has 375 repeated order_id rows.",
+    "evidence_id": "dq-2026-11-23"
+  },
+  "executive_summary": "数据质量检查未通过，已停止后续诊断。\nfact_orders 刷新状态为 ready，实到 800 条，质检门槛 425 条 [dq-2026-11-23]。",
+  "monitoring_baseline": null,
+  "monitoring_baseline_evidence_id": null,
+  "attribution_baseline": null,
+  "attribution_baseline_evidence_id": null,
+  "metric_decomposition": null,
+  "top_contributors": [],
+  "confidence_level": "low",
+  "evidence_list": [
+    {
+      "evidence_id": "dq-2026-11-23",
+      "step_id": 0,
+      "tool_name": "dq_gate",
+      "parameters": {
+        "tables": [
+          "fact_orders",
+          "fact_traffic",
+          "fact_ad_spend"
+        ]
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "data_date": "2026-11-23"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-23",
+        "as_of": "2026-11-23T23:59:59.999999+08:00"
+      },
+      "unit": "rows",
+      "summary_metrics": {
+        "fact_orders.actual_rows": 800,
+        "fact_orders.logged_rows": 800,
+        "fact_orders.expected_min_rows": 425,
+        "fact_orders.duplicate_rows": 375,
+        "fact_traffic.actual_rows": 150,
+        "fact_traffic.logged_rows": 150,
+        "fact_traffic.expected_min_rows": 150,
+        "fact_traffic.duplicate_rows": 0,
+        "fact_ad_spend.actual_rows": 18,
+        "fact_ad_spend.logged_rows": 18,
+        "fact_ad_spend.expected_min_rows": 18,
+        "fact_ad_spend.duplicate_rows": 0,
+        "dq_passed": 0
+      },
+      "preview_rows": [
+        {
+          "target_date": "2026-11-23",
+          "as_of": "2026-11-23T23:59:59.999999+08:00",
+          "dq_passed": false,
+          "failed_checks": [
+            {
+              "table": "fact_orders",
+              "check": "duplicate_order_id",
+              "message": "fact_orders has 375 repeated order_id rows."
+            }
+          ],
+          "table_checks": {
+            "fact_orders": {
+              "actual_rows": 800,
+              "duplicate_rows": 375,
+              "null_checks": {
+                "order_id": {
+                  "null_count": 0,
+                  "population": 800,
+                  "null_rate": 0.0
+                },
+                "order_status": {
+                  "null_count": 0,
+                  "population": 800,
+                  "null_rate": 0.0
+                },
+                "is_test_account": {
+                  "null_count": 0,
+                  "population": 800,
+                  "null_rate": 0.0
+                },
+                "order_amount": {
+                  "null_count": 0,
+                  "population": 735,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 735,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 735,
+                  "null_rate": 0.0
+                },
+                "paid_date": {
+                  "null_count": 0,
+                  "population": 735,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 800,
+              "expected_min_rows": 425,
+              "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+              "passed": false
+            },
+            "fact_traffic": {
+              "actual_rows": 150,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "sessions": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "category": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 150,
+              "expected_min_rows": 150,
+              "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_ad_spend": {
+              "actual_rows": 18,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "ad_spend": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 18,
+              "expected_min_rows": 18,
+              "refresh_timestamp": "2026-11-23T23:00:00+08:00",
+              "passed": true
+            }
+          },
+          "reason_summary": "fact_orders has 375 repeated order_id rows.",
+          "evidence_id": "dq-2026-11-23"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    }
+  ],
+  "unverified_hypotheses": [],
+  "validation_passed": true
+}

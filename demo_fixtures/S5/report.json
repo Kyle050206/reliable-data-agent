@@ -1,0 +1,901 @@
+{
+  "request_id": "monitor-paid_roas-2026-11-16",
+  "event_id": "paid_roas-2026-11-16",
+  "status": "completed",
+  "dq_summary": {
+    "target_date": "2026-11-16",
+    "as_of": "2026-11-16T23:59:59.999999+08:00",
+    "dq_passed": true,
+    "failed_checks": [],
+    "table_checks": {
+      "fact_orders": {
+        "actual_rows": 460,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "order_id": {
+            "null_count": 0,
+            "population": 460,
+            "null_rate": 0.0
+          },
+          "order_status": {
+            "null_count": 0,
+            "population": 460,
+            "null_rate": 0.0
+          },
+          "is_test_account": {
+            "null_count": 0,
+            "population": 460,
+            "null_rate": 0.0
+          },
+          "order_amount": {
+            "null_count": 0,
+            "population": 414,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 414,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 414,
+            "null_rate": 0.0
+          },
+          "paid_date": {
+            "null_count": 0,
+            "population": 414,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 460,
+        "expected_min_rows": 460,
+        "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_traffic": {
+        "actual_rows": 150,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "sessions": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "category": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 150,
+        "expected_min_rows": 150,
+        "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_ad_spend": {
+        "actual_rows": 18,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "ad_spend": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 18,
+        "expected_min_rows": 18,
+        "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+        "passed": true
+      }
+    },
+    "reason_summary": "All requested daily partitions passed data quality checks.",
+    "evidence_id": "dq-2026-11-16"
+  },
+  "executive_summary": "观察到 paid_roas 相对合格历史基线走弱；paid_feed 是较突出的细分贡献项，且其广告花费上升。整体广告回报变化的主要贡献与广告花费相关，重点渠道为 paid_search。两项渠道观察可能指向不同层面的变化，现有信息不足以判断彼此是否抵消或构成因果关系。\n监控基线（同星期中位数）为 4.11 ratio [monitor-paid_roas-2026-11-16]。\n贡献最高的细分项 paid_feed 变动 -0.61 ratio，占净变化 +52.13% [rank-paid_roas-channel_id-1-2026-11-16]。\n付费广告回报由历史基线 4.12 倍变为 2.95 倍。付费成交额贡献 -0.294，广告花费贡献 -0.879 [paid-roas-1-2026-11-16]。\n花费变化的主要渠道为 paid_search，变动 +3,156.79 元 [paid-roas-1-2026-11-16]。\n该渠道每次点击成本由 1.36 元变为 2.48 元，点击量由历史日均 2,735.5 变为 2,770 [paid-roas-1-2026-11-16]。\npaid_feed 的广告花费由历史日均 5,680.09 元变为 5,762.36 元，净变化 +82.27 元 [ad-spend-2-2026-11-16]。\npaid_feed 的广告花费由历史日均 5,680.09 元变为 5,762.36 元，净变化 +82.27 元 [ad-spend-3-2026-11-16]。",
+  "monitoring_baseline": 4.108795046635569,
+  "monitoring_baseline_evidence_id": "monitor-paid_roas-2026-11-16",
+  "attribution_baseline": null,
+  "attribution_baseline_evidence_id": null,
+  "metric_decomposition": null,
+  "top_contributors": [
+    {
+      "dimension": "channel_id",
+      "segment": "paid_feed",
+      "current_val": 1.726671736733973,
+      "baseline_val": 2.3384289996326175,
+      "contribution_value": -0.6117572628986445,
+      "contribution_pct": 0.5213281097127381,
+      "p_value": null,
+      "test_method": "not_applicable",
+      "is_significant": false,
+      "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "social_kol",
+      "current_val": 0.4293977547925824,
+      "baseline_val": 0.7243928176169586,
+      "contribution_value": -0.29499506282437626,
+      "contribution_pct": 0.2513892810166803,
+      "p_value": null,
+      "test_method": "not_applicable",
+      "is_significant": false,
+      "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "paid_search",
+      "current_val": 0.7948966367292324,
+      "baseline_val": 1.0616035039811205,
+      "contribution_value": -0.2667068672518881,
+      "contribution_pct": 0.22728260927058144,
+      "p_value": null,
+      "test_method": "not_applicable",
+      "is_significant": false,
+      "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+    }
+  ],
+  "confidence_level": "medium",
+  "evidence_list": [
+    {
+      "evidence_id": "dq-2026-11-16",
+      "step_id": 0,
+      "tool_name": "dq_gate",
+      "parameters": {
+        "tables": [
+          "fact_orders",
+          "fact_traffic",
+          "fact_ad_spend"
+        ]
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "data_date": "2026-11-16"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "rows",
+      "summary_metrics": {
+        "fact_orders.actual_rows": 460,
+        "fact_orders.logged_rows": 460,
+        "fact_orders.expected_min_rows": 460,
+        "fact_orders.duplicate_rows": 0,
+        "fact_traffic.actual_rows": 150,
+        "fact_traffic.logged_rows": 150,
+        "fact_traffic.expected_min_rows": 150,
+        "fact_traffic.duplicate_rows": 0,
+        "fact_ad_spend.actual_rows": 18,
+        "fact_ad_spend.logged_rows": 18,
+        "fact_ad_spend.expected_min_rows": 18,
+        "fact_ad_spend.duplicate_rows": 0,
+        "dq_passed": 1
+      },
+      "preview_rows": [
+        {
+          "target_date": "2026-11-16",
+          "as_of": "2026-11-16T23:59:59.999999+08:00",
+          "dq_passed": true,
+          "failed_checks": [],
+          "table_checks": {
+            "fact_orders": {
+              "actual_rows": 460,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "order_id": {
+                  "null_count": 0,
+                  "population": 460,
+                  "null_rate": 0.0
+                },
+                "order_status": {
+                  "null_count": 0,
+                  "population": 460,
+                  "null_rate": 0.0
+                },
+                "is_test_account": {
+                  "null_count": 0,
+                  "population": 460,
+                  "null_rate": 0.0
+                },
+                "order_amount": {
+                  "null_count": 0,
+                  "population": 414,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 414,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 414,
+                  "null_rate": 0.0
+                },
+                "paid_date": {
+                  "null_count": 0,
+                  "population": 414,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 460,
+              "expected_min_rows": 460,
+              "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_traffic": {
+              "actual_rows": 150,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "sessions": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "category": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 150,
+              "expected_min_rows": 150,
+              "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_ad_spend": {
+              "actual_rows": 18,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "ad_spend": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 18,
+              "expected_min_rows": 18,
+              "refresh_timestamp": "2026-11-16T23:00:00+08:00",
+              "passed": true
+            }
+          },
+          "reason_summary": "All requested daily partitions passed data quality checks.",
+          "evidence_id": "dq-2026-11-16"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "dimension": "channel_id",
+        "metric": "paid_roas",
+        "significance_target": null
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.channel_id, o.region_id, SUM(o.order_amount) AS paid_valid_gmv FROM fact_orders AS o JOIN dim_channel AS c ON o.channel_id = c.channel_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE AND c.channel_type = 'paid' GROUP BY o.paid_date, o.channel_id, o.region_id), denominator AS (SELECT a.date AS metric_date, a.channel_id, a.region_id, SUM(a.ad_spend) AS ad_spend FROM fact_ad_spend AS a  WHERE a.date IN (SELECT metric_date FROM observation_dates) GROUP BY a.date, a.channel_id, a.region_id)\n            SELECT metric_date, channel_id, COALESCE(SUM(numerator.paid_valid_gmv), 0),\n                   COALESCE(SUM(denominator.ad_spend), 0),\n                   COUNT(*) FILTER (WHERE denominator.metric_date IS NULL)\n            FROM denominator FULL JOIN numerator USING (metric_date, channel_id, region_id)\n            GROUP BY metric_date, channel_id",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE",
+        "paid_channel": "c.channel_type = 'paid'"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "total_delta": -1.173459192974909,
+        "segment_count": 3,
+        "significance_target": null,
+        "planned_test_count": 0,
+        "tested_family_size": 0,
+        "multiple_testing_policy": null,
+        "adjusted_alpha": null,
+        "local_test_count": 0
+      },
+      "preview_rows": [
+        {
+          "dimension": "channel_id",
+          "segment": "paid_feed",
+          "current_val": 1.726671736733973,
+          "baseline_val": 2.3384289996326175,
+          "contribution_value": -0.6117572628986445,
+          "contribution_pct": 0.5213281097127381,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "social_kol",
+          "current_val": 0.4293977547925824,
+          "baseline_val": 0.7243928176169586,
+          "contribution_value": -0.29499506282437626,
+          "contribution_pct": 0.2513892810166803,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "paid_search",
+          "current_val": 0.7948966367292324,
+          "baseline_val": 1.0616035039811205,
+          "contribution_value": -0.2667068672518881,
+          "contribution_pct": 0.22728260927058144,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-channel_id-1-2026-11-16"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-paid_roas-region_id-1-2026-11-16",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "dimension": "region_id",
+        "metric": "paid_roas",
+        "significance_target": null
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.channel_id, o.region_id, SUM(o.order_amount) AS paid_valid_gmv FROM fact_orders AS o JOIN dim_channel AS c ON o.channel_id = c.channel_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE AND c.channel_type = 'paid' GROUP BY o.paid_date, o.channel_id, o.region_id), denominator AS (SELECT a.date AS metric_date, a.channel_id, a.region_id, SUM(a.ad_spend) AS ad_spend FROM fact_ad_spend AS a  WHERE a.date IN (SELECT metric_date FROM observation_dates) GROUP BY a.date, a.channel_id, a.region_id)\n            SELECT metric_date, region_id, COALESCE(SUM(numerator.paid_valid_gmv), 0),\n                   COALESCE(SUM(denominator.ad_spend), 0),\n                   COUNT(*) FILTER (WHERE denominator.metric_date IS NULL)\n            FROM denominator FULL JOIN numerator USING (metric_date, channel_id, region_id)\n            GROUP BY metric_date, region_id",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE",
+        "paid_channel": "c.channel_type = 'paid'"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "total_delta": -1.173459192974909,
+        "segment_count": 6,
+        "significance_target": null,
+        "planned_test_count": 0,
+        "tested_family_size": 0,
+        "multiple_testing_policy": null,
+        "adjusted_alpha": null,
+        "local_test_count": 0
+      },
+      "preview_rows": [
+        {
+          "dimension": "region_id",
+          "segment": "south",
+          "current_val": 0.41136985962946665,
+          "baseline_val": 0.7711739870374673,
+          "contribution_value": -0.3598041274080006,
+          "contribution_pct": 0.30661835499864204,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        },
+        {
+          "dimension": "region_id",
+          "segment": "east",
+          "current_val": 0.7914245976607804,
+          "baseline_val": 1.0504733052627242,
+          "contribution_value": -0.25904870760194376,
+          "contribution_pct": 0.22075646869765736,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        },
+        {
+          "dimension": "region_id",
+          "segment": "northwest",
+          "current_val": 0.24164056516783636,
+          "baseline_val": 0.4627902292305914,
+          "contribution_value": -0.22114966406275502,
+          "contribution_pct": 0.18845961187802776,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        },
+        {
+          "dimension": "region_id",
+          "segment": "north",
+          "current_val": 0.49683543669905234,
+          "baseline_val": 0.6634056233540754,
+          "contribution_value": -0.16657018665502304,
+          "contribution_pct": 0.1419480009634938,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        },
+        {
+          "dimension": "region_id",
+          "segment": "southwest",
+          "current_val": 0.43994741196210935,
+          "baseline_val": 0.5653082292511923,
+          "contribution_value": -0.1253608172890829,
+          "contribution_pct": 0.10683014632257723,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        },
+        {
+          "dimension": "region_id",
+          "segment": "central",
+          "current_val": 0.5697482571365426,
+          "baseline_val": 0.6112739470946462,
+          "contribution_value": -0.041525689958103566,
+          "contribution_pct": 0.03538741713960178,
+          "p_value": null,
+          "test_method": "not_applicable",
+          "is_significant": false,
+          "evidence_id": "rank-paid_roas-region_id-1-2026-11-16"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "dimension-scan-1-2026-11-16",
+      "step_id": 1,
+      "tool_name": "dimension_scan",
+      "parameters": {
+        "metric": "paid_roas",
+        "ranking_ids": [
+          "rank-paid_roas-channel_id-1-2026-11-16",
+          "rank-paid_roas-region_id-1-2026-11-16"
+        ],
+        "traffic_targets": []
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE",
+        "paid_channel": "c.channel_type = 'paid'"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "focus_evidence_id": "rank-paid_roas-channel_id-1-2026-11-16",
+        "focus_dimension": "channel_id",
+        "focus_segment": "paid_feed",
+        "selection_score": 0.318926257469989,
+        "planned_test_count": 0,
+        "adjusted_alpha": null,
+        "min_traffic_relative_change": null
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "paid-roas-1-2026-11-16",
+      "step_id": 1,
+      "tool_name": "paid_roas_decomposition",
+      "parameters": {
+        "metric": "paid_roas",
+        "bindings": [
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05",
+          "2026-11-16"
+        ]
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), revenue AS (SELECT o.paid_date AS metric_date, o.channel_id, o.region_id, SUM(o.order_amount) AS paid_valid_gmv FROM fact_orders AS o JOIN dim_channel AS c ON o.channel_id = c.channel_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE AND c.channel_type = 'paid' GROUP BY o.paid_date, o.channel_id, o.region_id), spend AS (SELECT a.date AS metric_date, a.channel_id, a.region_id, SUM(a.ad_spend) AS ad_spend, SUM(a.clicks) AS clicks FROM fact_ad_spend AS a  WHERE a.date IN (SELECT metric_date FROM observation_dates) GROUP BY a.date, a.channel_id, a.region_id)\n        SELECT metric_date = CAST(? AS DATE) AS is_current, channel_id,\n               COALESCE(SUM(paid_valid_gmv), 0), COALESCE(SUM(ad_spend), 0), COALESCE(SUM(clicks), 0),\n               COUNT(*) FILTER (WHERE spend.metric_date IS NULL)\n        FROM spend FULL JOIN revenue USING (metric_date, channel_id, region_id)\n        GROUP BY is_current, channel_id",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE",
+        "paid_channel": "c.channel_type = 'paid'"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "baseline_paid_gmv": 48049.5,
+        "current_paid_gmv": 44196.0,
+        "baseline_ad_spend": 11649.986666666668,
+        "current_ad_spend": 14976.789999999999,
+        "baseline_clicks": 10989.5,
+        "current_clicks": 11093.0,
+        "baseline_roas": 4.124425321230697,
+        "current_roas": 2.950966128255788,
+        "total_delta": -1.1734591929749087,
+        "paid_gmv_effect": -0.29403551836137387,
+        "ad_spend_effect": -0.8794236746135345,
+        "dominant_factor": "ad_spend",
+        "driver_channel": "paid_search"
+      },
+      "preview_rows": [
+        {
+          "channel_id": "paid_search",
+          "baseline_paid_gmv": 12367.666666666666,
+          "current_paid_gmv": 11905.0,
+          "baseline_ad_spend": 3719.7,
+          "current_ad_spend": 6876.49,
+          "baseline_clicks": 2735.5,
+          "current_clicks": 2770.0,
+          "baseline_cpc": 1.3597879729482727,
+          "current_cpc": 2.4824873646209387,
+          "baseline_channel_roas": 3.3249097149411693,
+          "current_channel_roas": 1.7312611521284842,
+          "ad_spend_delta": 3156.79,
+          "ad_spend_delta_share": 0.9488958870427172,
+          "paid_gmv_effect": -0.03530308373215574,
+          "ad_spend_effect": -0.8344815078087757,
+          "roas_effect": -0.8697845915409315
+        },
+        {
+          "channel_id": "social_kol",
+          "baseline_paid_gmv": 8439.166666666666,
+          "current_paid_gmv": 6431.0,
+          "baseline_ad_spend": 2250.2,
+          "current_ad_spend": 2337.94,
+          "baseline_clicks": 2002.1666666666667,
+          "current_clicks": 2047.0,
+          "baseline_cpc": 1.1238824606676099,
+          "current_cpc": 1.1421299462628236,
+          "baseline_channel_roas": 3.7504073711966344,
+          "current_channel_roas": 2.750712165410575,
+          "ad_spend_delta": 87.74000000000024,
+          "ad_spend_delta_share": 0.02637366601171704,
+          "paid_gmv_effect": -0.1532301354066084,
+          "ad_spend_effect": -0.02319362627705428,
+          "roas_effect": -0.1764237616836627
+        },
+        {
+          "channel_id": "paid_feed",
+          "baseline_paid_gmv": 27242.666666666668,
+          "current_paid_gmv": 25860.0,
+          "baseline_ad_spend": 5680.086666666667,
+          "current_ad_spend": 5762.36,
+          "baseline_clicks": 6251.833333333333,
+          "current_clicks": 6276.0,
+          "baseline_cpc": 0.9085473594412307,
+          "current_cpc": 0.9181580624601656,
+          "baseline_channel_roas": 4.796170950443244,
+          "current_channel_roas": 4.487744604641154,
+          "ad_spend_delta": 82.27333333333263,
+          "ad_spend_delta_share": 0.024730446945566167,
+          "paid_gmv_effect": -0.10550229922260974,
+          "ad_spend_effect": -0.02174854052770486,
+          "roas_effect": -0.1272508397503146
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "ad-spend-2-2026-11-16",
+      "step_id": 2,
+      "tool_name": "safe_sql",
+      "parameters": {
+        "bindings": [
+          "paid_feed",
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "row_limit": 200,
+        "preview_limit": 20,
+        "timeout_sec": 5.0,
+        "purpose": "ad_spend",
+        "channel_id": "paid_feed"
+      },
+      "sql_query": "SELECT * FROM (SELECT date AS spend_date, SUM(ad_spend) AS ad_spend FROM fact_ad_spend WHERE channel_id = ? AND date IN (?, ?, ?, ?, ?, ?, ?) GROUP BY date ORDER BY date) AS diagnostic_result LIMIT 200",
+      "filters_applied": {
+        "channel_id": "paid_feed",
+        "date": [
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ]
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "returned_row_count": 7,
+        "preview_row_count": 7,
+        "preview_truncated": 0,
+        "row_limit_reached": 0,
+        "current_ad_spend": 5762.36,
+        "baseline_ad_spend": 5680.086666666667,
+        "ad_spend_delta": 82.27333333333333
+      },
+      "preview_rows": [
+        {
+          "spend_date": "2026-10-05",
+          "ad_spend": "5477.82"
+        },
+        {
+          "spend_date": "2026-10-12",
+          "ad_spend": "5803.26"
+        },
+        {
+          "spend_date": "2026-10-19",
+          "ad_spend": "5792.53"
+        },
+        {
+          "spend_date": "2026-10-26",
+          "ad_spend": "5633.44"
+        },
+        {
+          "spend_date": "2026-11-02",
+          "ad_spend": "5535.34"
+        },
+        {
+          "spend_date": "2026-11-09",
+          "ad_spend": "5838.13"
+        },
+        {
+          "spend_date": "2026-11-16",
+          "ad_spend": "5762.36"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "ad-spend-3-2026-11-16",
+      "step_id": 3,
+      "tool_name": "safe_sql",
+      "parameters": {
+        "bindings": [
+          "paid_feed",
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "row_limit": 200,
+        "preview_limit": 20,
+        "timeout_sec": 5.0,
+        "purpose": "ad_spend",
+        "channel_id": "paid_feed"
+      },
+      "sql_query": "SELECT * FROM (SELECT date AS spend_date, SUM(ad_spend) AS ad_spend FROM fact_ad_spend WHERE channel_id = ? AND date IN (?, ?, ?, ?, ?, ?, ?) GROUP BY date ORDER BY date) AS diagnostic_result LIMIT 200",
+      "filters_applied": {
+        "channel_id": "paid_feed",
+        "date": [
+          "2026-11-16",
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ]
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "returned_row_count": 7,
+        "preview_row_count": 7,
+        "preview_truncated": 0,
+        "row_limit_reached": 0,
+        "current_ad_spend": 5762.36,
+        "baseline_ad_spend": 5680.086666666667,
+        "ad_spend_delta": 82.27333333333333
+      },
+      "preview_rows": [
+        {
+          "spend_date": "2026-10-05",
+          "ad_spend": "5477.82"
+        },
+        {
+          "spend_date": "2026-10-12",
+          "ad_spend": "5803.26"
+        },
+        {
+          "spend_date": "2026-10-19",
+          "ad_spend": "5792.53"
+        },
+        {
+          "spend_date": "2026-10-26",
+          "ad_spend": "5633.44"
+        },
+        {
+          "spend_date": "2026-11-02",
+          "ad_spend": "5535.34"
+        },
+        {
+          "spend_date": "2026-11-09",
+          "ad_spend": "5838.13"
+        },
+        {
+          "spend_date": "2026-11-16",
+          "ad_spend": "5762.36"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "monitor-paid_roas-2026-11-16",
+      "step_id": 0,
+      "tool_name": "monitoring_baseline",
+      "parameters": {
+        "metric": "paid_roas",
+        "bindings_per_day": 2,
+        "method": "same_weekday_median"
+      },
+      "sql_query": "\n            WITH revenue AS (SELECT o.channel_id, o.region_id, SUM(o.order_amount) AS paid_valid_gmv FROM fact_orders AS o JOIN dim_channel AS c ON o.channel_id = c.channel_id WHERE o.paid_date = ? AND o.order_status = 'paid' AND o.is_test_account = FALSE AND c.channel_type = 'paid' GROUP BY o.channel_id, o.region_id), spend AS (SELECT a.channel_id, a.region_id, SUM(a.ad_spend) AS ad_spend FROM fact_ad_spend AS a  WHERE a.date = ? GROUP BY a.channel_id, a.region_id), daily AS (\n                SELECT COALESCE(SUM(revenue.paid_valid_gmv), 0) AS paid_valid_gmv,\n                       SUM(spend.ad_spend) AS ad_spend,\n                       COUNT(*) FILTER (WHERE spend.channel_id IS NULL) AS missing_spend\n                FROM spend FULL JOIN revenue USING (channel_id, region_id)\n            )\n            SELECT CASE WHEN missing_spend > 0 THEN NULL ELSE paid_valid_gmv / NULLIF(ad_spend, 0) END FROM daily\n        ",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE",
+        "paid_channel": "c.channel_type = 'paid'"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-16",
+        "baseline_dates": [
+          "2026-11-09",
+          "2026-11-02",
+          "2026-10-26",
+          "2026-10-19",
+          "2026-10-12",
+          "2026-10-05"
+        ],
+        "as_of": "2026-11-16T23:59:59.999999+08:00"
+      },
+      "unit": "ratio",
+      "summary_metrics": {
+        "monitoring_baseline": 4.108795046635569,
+        "current_value": 2.9509661282557875,
+        "robust_z_score": -5.652516280733115,
+        "delta_pct": -0.28179281400951206
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    }
+  ],
+  "unverified_hypotheses": [
+    "paid_feed 花费上升可能与该细分项的贡献变化有关；核查其预算、投放状态及花费构成。",
+    "paid_search 的花费变化可能与广告回报走弱有关；核查该渠道的预算和投放状态，并检查回报变化与花费变化是否同步。",
+    "paid_feed 与 paid_search 的表现方向可能不同；按渠道核对回报和花费变化，确认是否存在相互抵消。"
+  ],
+  "validation_passed": true
+}

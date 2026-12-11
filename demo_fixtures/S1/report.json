@@ -1,0 +1,1046 @@
+{
+  "request_id": "monitor-gmv-2026-10-20",
+  "event_id": "gmv-2026-10-20",
+  "status": "completed",
+  "dq_summary": {
+    "target_date": "2026-10-20",
+    "as_of": "2026-10-20T23:59:59.999999+08:00",
+    "dq_passed": true,
+    "failed_checks": [],
+    "table_checks": {
+      "fact_orders": {
+        "actual_rows": 346,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "order_id": {
+            "null_count": 0,
+            "population": 346,
+            "null_rate": 0.0
+          },
+          "order_status": {
+            "null_count": 0,
+            "population": 346,
+            "null_rate": 0.0
+          },
+          "is_test_account": {
+            "null_count": 0,
+            "population": 346,
+            "null_rate": 0.0
+          },
+          "order_amount": {
+            "null_count": 0,
+            "population": 321,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 321,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 321,
+            "null_rate": 0.0
+          },
+          "paid_date": {
+            "null_count": 0,
+            "population": 321,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 346,
+        "expected_min_rows": 346,
+        "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_traffic": {
+        "actual_rows": 150,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "sessions": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "category": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 150,
+        "expected_min_rows": 150,
+        "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_ad_spend": {
+        "actual_rows": 18,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "ad_spend": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 18,
+        "expected_min_rows": 18,
+        "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+        "passed": true
+      }
+    },
+    "reason_summary": "All requested daily partitions passed data quality checks.",
+    "evidence_id": "dq-2026-10-20"
+  },
+  "executive_summary": "成交额下降的观察中，流量贡献为负且是主导因素；转化率和客单价贡献为正，方向上有所抵消。细分项中，paid_feed 贡献居首，其访问占比差异在相应显著性检验中通过检验；同时观察到 paid_feed 广告花费下降。\n监控基线（同星期中位数）为 57,392.00 CNY [monitor-gmv-2026-10-20]。\n成交额由历史日均 58,616.00 元变为 49,378.00 元，净变化 -9,238.00 元。流量贡献 -15,579.91 元，转化率贡献 +1,530.05 元，客单价贡献 +4,811.86 元 [shapley-1-2026-10-20]。\n正向因素合计抵消 6,341.91 元 [shapley-1-2026-10-20]。\n贡献最高的细分项 paid_feed 变动 -16,443.33 CNY，占净变化 +178.00% [rank-gmv-channel_id-2-2026-10-20]。\n同一维度的其他细分项合计抵消 7,205.33 CNY [rank-gmv-channel_id-2-2026-10-20]。\npaid_feed 的访问占比检验（traffic_share，two_proportion_z）原始 p = 7.52e-271，目标日样本 8542 次访问，历史合并样本 68373 次访问，校正阈值 0.003125 [rank-gmv-channel_id-2-2026-10-20]。历史日合并后，日间波动可能影响这一检验的 p 值。\npaid_feed 的广告花费由历史日均 5,764.93 元变为 2,364.25 元，净变化 -3,400.68 元 [ad-spend-3-2026-10-20]。",
+  "monitoring_baseline": 57392.0,
+  "monitoring_baseline_evidence_id": "monitor-gmv-2026-10-20",
+  "attribution_baseline": 58616.0,
+  "attribution_baseline_evidence_id": "shapley-1-2026-10-20",
+  "metric_decomposition": {
+    "traffic_effect": -15579.91265744665,
+    "cvr_effect": 1530.0498698227238,
+    "aov_effect": 4811.862787623926,
+    "total_delta": -9238.0,
+    "baseline_gmv": 58616.0,
+    "current_gmv": 49378.0,
+    "evidence_id": "shapley-1-2026-10-20"
+  },
+  "top_contributors": [
+    {
+      "dimension": "channel_id",
+      "segment": "paid_feed",
+      "current_val": 8456.0,
+      "baseline_val": 24899.333333333332,
+      "contribution_value": -16443.333333333332,
+      "contribution_pct": 1.7799668037814822,
+      "p_value": 7.524800874217858e-271,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "paid_search",
+      "current_val": 12906.0,
+      "baseline_val": 12175.666666666666,
+      "contribution_value": 730.3333333333334,
+      "contribution_pct": -0.07905751605686658,
+      "p_value": 1.215401475973387e-48,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "direct_repeat",
+      "current_val": 7044.0,
+      "baseline_val": 5556.833333333333,
+      "contribution_value": 1487.1666666666667,
+      "contribution_pct": -0.16098361838781844,
+      "p_value": 6.360517876206635e-22,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "social_kol",
+      "current_val": 10553.0,
+      "baseline_val": 8177.833333333333,
+      "contribution_value": 2375.1666666666665,
+      "contribution_pct": -0.25710832070433715,
+      "p_value": 1.5881209502988344e-34,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20"
+    },
+    {
+      "dimension": "channel_id",
+      "segment": "organic_search",
+      "current_val": 10419.0,
+      "baseline_val": 7806.333333333333,
+      "contribution_value": 2612.6666666666665,
+      "contribution_pct": -0.2828173486324601,
+      "p_value": 3.4627008481629784e-35,
+      "test_method": "two_proportion_z",
+      "is_significant": true,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20"
+    }
+  ],
+  "confidence_level": "medium",
+  "evidence_list": [
+    {
+      "evidence_id": "dq-2026-10-20",
+      "step_id": 0,
+      "tool_name": "dq_gate",
+      "parameters": {
+        "tables": [
+          "fact_orders",
+          "fact_traffic",
+          "fact_ad_spend"
+        ]
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "data_date": "2026-10-20"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "rows",
+      "summary_metrics": {
+        "fact_orders.actual_rows": 346,
+        "fact_orders.logged_rows": 346,
+        "fact_orders.expected_min_rows": 346,
+        "fact_orders.duplicate_rows": 0,
+        "fact_traffic.actual_rows": 150,
+        "fact_traffic.logged_rows": 150,
+        "fact_traffic.expected_min_rows": 150,
+        "fact_traffic.duplicate_rows": 0,
+        "fact_ad_spend.actual_rows": 18,
+        "fact_ad_spend.logged_rows": 18,
+        "fact_ad_spend.expected_min_rows": 18,
+        "fact_ad_spend.duplicate_rows": 0,
+        "dq_passed": 1
+      },
+      "preview_rows": [
+        {
+          "target_date": "2026-10-20",
+          "as_of": "2026-10-20T23:59:59.999999+08:00",
+          "dq_passed": true,
+          "failed_checks": [],
+          "table_checks": {
+            "fact_orders": {
+              "actual_rows": 346,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "order_id": {
+                  "null_count": 0,
+                  "population": 346,
+                  "null_rate": 0.0
+                },
+                "order_status": {
+                  "null_count": 0,
+                  "population": 346,
+                  "null_rate": 0.0
+                },
+                "is_test_account": {
+                  "null_count": 0,
+                  "population": 346,
+                  "null_rate": 0.0
+                },
+                "order_amount": {
+                  "null_count": 0,
+                  "population": 321,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 321,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 321,
+                  "null_rate": 0.0
+                },
+                "paid_date": {
+                  "null_count": 0,
+                  "population": 321,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 346,
+              "expected_min_rows": 346,
+              "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_traffic": {
+              "actual_rows": 150,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "sessions": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "category": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 150,
+              "expected_min_rows": 150,
+              "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_ad_spend": {
+              "actual_rows": 18,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "ad_spend": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 18,
+              "expected_min_rows": 18,
+              "refresh_timestamp": "2026-10-20T23:00:00+08:00",
+              "passed": true
+            }
+          },
+          "reason_summary": "All requested daily partitions passed data quality checks.",
+          "evidence_id": "dq-2026-10-20"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "shapley-1-2026-10-20",
+      "step_id": 1,
+      "tool_name": "gmv_shapley",
+      "parameters": {
+        "bindings": [
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ]
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), traffic AS (SELECT t.date AS metric_date, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date), orders AS (SELECT o.paid_date AS metric_date, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date), revenue AS (SELECT o.paid_date AS metric_date, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date)\n        SELECT metric_date, COALESCE(traffic.sessions, 0), COALESCE(orders.valid_orders, 0),\n               COALESCE(revenue.valid_gmv, 0)\n        FROM observation_dates\n        LEFT JOIN traffic USING (metric_date)\n        LEFT JOIN orders USING (metric_date)\n        LEFT JOIN revenue USING (metric_date)\n        ORDER BY metric_date",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "baseline_traffic": 11395.5,
+        "baseline_orders": 416.3333333333333,
+        "baseline_cvr": 0.036534889503166454,
+        "baseline_aov": 140.79103282626102,
+        "baseline_gmv": 58616.0,
+        "current_traffic": 8542.0,
+        "current_orders": 321.0,
+        "current_cvr": 0.0375790213064856,
+        "current_aov": 153.82554517133957,
+        "current_gmv": 49378.0,
+        "traffic_effect": -15579.91265744665,
+        "cvr_effect": 1530.0498698227238,
+        "aov_effect": 4811.862787623926,
+        "total_delta": -9238.0,
+        "closure_error": 0.0
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+      "step_id": 2,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "dimension": "channel_id",
+        "metric": "gmv",
+        "significance_target": "traffic_share"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.channel_id, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.channel_id), denominator AS (SELECT t.date AS metric_date, t.channel_id, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.channel_id)\n        SELECT metric_date, channel_id, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, channel_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -9238.0,
+        "segment_count": 5,
+        "significance_target": "traffic_share",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "channel_id",
+          "segment": "paid_feed",
+          "current_val": 8456.0,
+          "baseline_val": 24899.333333333332,
+          "contribution_value": -16443.333333333332,
+          "contribution_pct": 1.7799668037814822,
+          "p_value": 7.524800874217858e-271,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+          "current_sessions": 2049,
+          "history_sessions": 30003,
+          "baseline_sessions_daily": 5000.5,
+          "traffic_delta": -2951.5,
+          "current_traffic_share": 0.23987356590962303,
+          "baseline_traffic_share": 0.4388135667588083,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "paid_search",
+          "current_val": 12906.0,
+          "baseline_val": 12175.666666666666,
+          "contribution_value": 730.3333333333334,
+          "contribution_pct": -0.07905751605686658,
+          "p_value": 1.215401475973387e-48,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+          "current_sessions": 2222,
+          "history_sessions": 13183,
+          "baseline_sessions_daily": 2197.1666666666665,
+          "traffic_delta": 24.833333333333485,
+          "current_traffic_share": 0.26012643409037695,
+          "baseline_traffic_share": 0.19281002734997732,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "direct_repeat",
+          "current_val": 7044.0,
+          "baseline_val": 5556.833333333333,
+          "contribution_value": 1487.1666666666667,
+          "contribution_pct": -0.16098361838781844,
+          "p_value": 6.360517876206635e-22,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+          "current_sessions": 1071,
+          "history_sessions": 6344,
+          "baseline_sessions_daily": 1057.3333333333333,
+          "traffic_delta": 13.666666666666742,
+          "current_traffic_share": 0.1253804729571529,
+          "baseline_traffic_share": 0.09278516373422258,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "social_kol",
+          "current_val": 10553.0,
+          "baseline_val": 8177.833333333333,
+          "contribution_value": 2375.1666666666665,
+          "contribution_pct": -0.25710832070433715,
+          "p_value": 1.5881209502988344e-34,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+          "current_sessions": 1628,
+          "history_sessions": 9632,
+          "baseline_sessions_daily": 1605.3333333333333,
+          "traffic_delta": 22.666666666666742,
+          "current_traffic_share": 0.19058768438304846,
+          "baseline_traffic_share": 0.14087432173518788,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "organic_search",
+          "current_val": 10419.0,
+          "baseline_val": 7806.333333333333,
+          "contribution_value": 2612.6666666666665,
+          "contribution_pct": -0.2828173486324601,
+          "p_value": 3.4627008481629784e-35,
+          "test_method": "two_proportion_z",
+          "is_significant": true,
+          "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+          "current_sessions": 1572,
+          "history_sessions": 9211,
+          "baseline_sessions_daily": 1535.1666666666667,
+          "traffic_delta": 36.83333333333326,
+          "current_traffic_share": 0.18403184265979863,
+          "baseline_traffic_share": 0.13471692042180392,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+      "step_id": 2,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "dimension": "region_id",
+        "metric": "gmv",
+        "significance_target": "traffic_share"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.region_id, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.region_id), denominator AS (SELECT t.date AS metric_date, t.region_id, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.region_id)\n        SELECT metric_date, region_id, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, region_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -9238.0,
+        "segment_count": 6,
+        "significance_target": "traffic_share",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 6
+      },
+      "preview_rows": [
+        {
+          "dimension": "region_id",
+          "segment": "east",
+          "current_val": 9444.0,
+          "baseline_val": 14536.0,
+          "contribution_value": -5092.0,
+          "contribution_pct": 0.5512015587789565,
+          "p_value": 0.8856844881409679,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 2042,
+          "history_sessions": 16393,
+          "baseline_sessions_daily": 2732.1666666666665,
+          "traffic_delta": -690.1666666666665,
+          "current_traffic_share": 0.23905408569421682,
+          "baseline_traffic_share": 0.23975838415748907,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "region_id",
+          "segment": "central",
+          "current_val": 5648.0,
+          "baseline_val": 8409.333333333334,
+          "contribution_value": -2761.3333333333335,
+          "contribution_pct": 0.29891029804430974,
+          "p_value": 0.5994182523709177,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 1272,
+          "history_sessions": 10329,
+          "baseline_sessions_daily": 1721.5,
+          "traffic_delta": -449.5,
+          "current_traffic_share": 0.14891126199953172,
+          "baseline_traffic_share": 0.15106840419463824,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "region_id",
+          "segment": "northwest",
+          "current_val": 4826.0,
+          "baseline_val": 6444.0,
+          "contribution_value": -1618.0,
+          "contribution_pct": 0.17514613552717037,
+          "p_value": 0.6737994978143556,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 946,
+          "history_sessions": 7469,
+          "baseline_sessions_daily": 1244.8333333333333,
+          "traffic_delta": -298.83333333333326,
+          "current_traffic_share": 0.11074689768204167,
+          "baseline_traffic_share": 0.10923902710134117,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "region_id",
+          "segment": "north",
+          "current_val": 10537.0,
+          "baseline_val": 11136.666666666666,
+          "contribution_value": -599.6666666666666,
+          "contribution_pct": 0.06491304034062206,
+          "p_value": 0.7923795992181717,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 1530,
+          "history_sessions": 12326,
+          "baseline_sessions_daily": 2054.3333333333335,
+          "traffic_delta": -524.3333333333335,
+          "current_traffic_share": 0.17911496136736127,
+          "baseline_traffic_share": 0.18027583987831453,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "region_id",
+          "segment": "south",
+          "current_val": 10632.0,
+          "baseline_val": 10790.666666666666,
+          "contribution_value": -158.66666666666666,
+          "contribution_pct": 0.01717543479829689,
+          "p_value": 0.6987750139270328,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 1635,
+          "history_sessions": 12968,
+          "baseline_sessions_daily": 2161.3333333333335,
+          "traffic_delta": -526.3333333333335,
+          "current_traffic_share": 0.1914071645984547,
+          "baseline_traffic_share": 0.1896655112398169,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "region_id",
+          "segment": "southwest",
+          "current_val": 8291.0,
+          "baseline_val": 7299.333333333333,
+          "contribution_value": 991.6666666666666,
+          "contribution_pct": -0.10734646748935556,
+          "p_value": 0.8413335683160229,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+          "current_sessions": 1117,
+          "history_sessions": 8888,
+          "baseline_sessions_daily": 1481.3333333333333,
+          "traffic_delta": -364.33333333333326,
+          "current_traffic_share": 0.1307656286583938,
+          "baseline_traffic_share": 0.1299928334284001,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-gmv-category-2-2026-10-20",
+      "step_id": 2,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "dimension": "category",
+        "metric": "gmv",
+        "significance_target": "traffic_share"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, product.category, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category), denominator AS (SELECT t.date AS metric_date, t.category, SUM(t.sessions) AS sessions FROM fact_traffic AS t  WHERE t.date IN (SELECT metric_date FROM observation_dates) GROUP BY t.date, t.category)\n        SELECT metric_date, category, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.sessions, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, category)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -9238.0,
+        "segment_count": 5,
+        "significance_target": "traffic_share",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "category",
+          "segment": "electronics",
+          "current_val": 28240.0,
+          "baseline_val": 31276.666666666668,
+          "contribution_value": -3036.6666666666665,
+          "contribution_pct": 0.3287147290178249,
+          "p_value": 0.8919447487396663,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-category-2-2026-10-20",
+          "current_sessions": 1886,
+          "history_sessions": 15052,
+          "baseline_sessions_daily": 2508.6666666666665,
+          "traffic_delta": -622.6666666666665,
+          "current_traffic_share": 0.220791383750878,
+          "baseline_traffic_share": 0.2201453790238837,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "category",
+          "segment": "apparel",
+          "current_val": 5745.0,
+          "baseline_val": 8155.0,
+          "contribution_value": -2410.0,
+          "contribution_pct": 0.2608789781337952,
+          "p_value": 0.9324141100567852,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-category-2-2026-10-20",
+          "current_sessions": 1705,
+          "history_sessions": 13674,
+          "baseline_sessions_daily": 2279.0,
+          "traffic_delta": -574.0,
+          "current_traffic_share": 0.19960196675251698,
+          "baseline_traffic_share": 0.1999912246062042,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "category",
+          "segment": "beauty",
+          "current_val": 3505.0,
+          "baseline_val": 5273.666666666667,
+          "contribution_value": -1768.6666666666667,
+          "contribution_pct": 0.19145558201630947,
+          "p_value": 0.9859053812789986,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-category-2-2026-10-20",
+          "current_sessions": 1540,
+          "history_sessions": 12332,
+          "baseline_sessions_daily": 2055.3333333333335,
+          "traffic_delta": -515.3333333333335,
+          "current_traffic_share": 0.18028564738937017,
+          "baseline_traffic_share": 0.1803635938162725,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "category",
+          "segment": "home",
+          "current_val": 10532.0,
+          "baseline_val": 12044.333333333334,
+          "contribution_value": -1512.3333333333333,
+          "contribution_pct": 0.16370787327704409,
+          "p_value": 0.970204287367414,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-category-2-2026-10-20",
+          "current_sessions": 1878,
+          "history_sessions": 15020,
+          "baseline_sessions_daily": 2503.3333333333335,
+          "traffic_delta": -625.3333333333335,
+          "current_traffic_share": 0.2198548349332709,
+          "baseline_traffic_share": 0.2196773580214412,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        },
+        {
+          "dimension": "category",
+          "segment": "food",
+          "current_val": 1356.0,
+          "baseline_val": 1866.3333333333333,
+          "contribution_value": -510.3333333333333,
+          "contribution_pct": 0.05524283755502634,
+          "p_value": 0.9355632871055759,
+          "test_method": "two_proportion_z",
+          "is_significant": false,
+          "evidence_id": "rank-gmv-category-2-2026-10-20",
+          "current_sessions": 1533,
+          "history_sessions": 12295,
+          "baseline_sessions_daily": 2049.1666666666665,
+          "traffic_delta": -516.1666666666665,
+          "current_traffic_share": 0.17946616717396394,
+          "baseline_traffic_share": 0.1798224445321984,
+          "current_sample_n": 8542,
+          "baseline_sample_n": 68373
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "dimension-scan-2-2026-10-20",
+      "step_id": 2,
+      "tool_name": "dimension_scan",
+      "parameters": {
+        "metric": "gmv",
+        "ranking_ids": [
+          "rank-gmv-channel_id-2-2026-10-20",
+          "rank-gmv-region_id-2-2026-10-20",
+          "rank-gmv-category-2-2026-10-20"
+        ],
+        "traffic_targets": []
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "focus_evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+        "focus_dimension": "channel_id",
+        "focus_segment": "paid_feed",
+        "selection_score": 11433.338501583363,
+        "planned_test_count": 16,
+        "adjusted_alpha": 0.003125,
+        "min_traffic_relative_change": 0.08
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "ad-spend-3-2026-10-20",
+      "step_id": 3,
+      "tool_name": "safe_sql",
+      "parameters": {
+        "bindings": [
+          "paid_feed",
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "row_limit": 200,
+        "preview_limit": 20,
+        "timeout_sec": 5.0,
+        "purpose": "ad_spend",
+        "channel_id": "paid_feed"
+      },
+      "sql_query": "SELECT * FROM (SELECT date AS spend_date, SUM(ad_spend) AS ad_spend FROM fact_ad_spend WHERE channel_id = ? AND date IN (?, ?, ?, ?, ?, ?, ?) GROUP BY date ORDER BY date) AS diagnostic_result LIMIT 200",
+      "filters_applied": {
+        "channel_id": "paid_feed",
+        "date": [
+          "2026-10-20",
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ]
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "returned_row_count": 7,
+        "preview_row_count": 7,
+        "preview_truncated": 0,
+        "row_limit_reached": 0,
+        "current_ad_spend": 2364.25,
+        "baseline_ad_spend": 5764.928333333333,
+        "ad_spend_delta": -3400.6783333333333
+      },
+      "preview_rows": [
+        {
+          "spend_date": "2026-09-08",
+          "ad_spend": "5654.50"
+        },
+        {
+          "spend_date": "2026-09-15",
+          "ad_spend": "5721.02"
+        },
+        {
+          "spend_date": "2026-09-22",
+          "ad_spend": "5931.39"
+        },
+        {
+          "spend_date": "2026-09-29",
+          "ad_spend": "5750.35"
+        },
+        {
+          "spend_date": "2026-10-06",
+          "ad_spend": "5626.75"
+        },
+        {
+          "spend_date": "2026-10-13",
+          "ad_spend": "5905.56"
+        },
+        {
+          "spend_date": "2026-10-20",
+          "ad_spend": "2364.25"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "monitor-gmv-2026-10-20",
+      "step_id": 0,
+      "tool_name": "monitoring_baseline",
+      "parameters": {
+        "metric": "gmv",
+        "bindings_per_day": 1,
+        "method": "same_weekday_median"
+      },
+      "sql_query": "SELECT valid_gmv FROM (SELECT COALESCE(SUM(o.order_amount), 0) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date = ? AND o.order_status = 'paid' AND o.is_test_account = FALSE) AS valid_gmv_daily",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-10-20",
+        "baseline_dates": [
+          "2026-10-13",
+          "2026-10-06",
+          "2026-09-29",
+          "2026-09-22",
+          "2026-09-15",
+          "2026-09-08"
+        ],
+        "as_of": "2026-10-20T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "monitoring_baseline": 57392.0,
+        "current_value": 49378.0,
+        "robust_z_score": -4.794184478935699,
+        "delta_pct": -0.13963618622804572
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    }
+  ],
+  "unverified_hypotheses": [
+    "核查付费渠道的预算和投放状态，确认 paid_feed 花费下降是否伴随预算调整、投放暂停或投放节奏变化。",
+    "复核 paid_feed 的访问占比统计口径及流量来源，了解该差异对应的渠道流量变化。"
+  ],
+  "validation_passed": true
+}

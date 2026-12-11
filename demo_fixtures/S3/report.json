@@ -1,0 +1,1051 @@
+{
+  "request_id": "monitor-aov-2026-11-07",
+  "event_id": "aov-2026-11-07",
+  "status": "completed",
+  "dq_summary": {
+    "target_date": "2026-11-07",
+    "as_of": "2026-11-07T23:59:59.999999+08:00",
+    "dq_passed": true,
+    "failed_checks": [],
+    "table_checks": {
+      "fact_orders": {
+        "actual_rows": 426,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "order_id": {
+            "null_count": 0,
+            "population": 426,
+            "null_rate": 0.0
+          },
+          "order_status": {
+            "null_count": 0,
+            "population": 426,
+            "null_rate": 0.0
+          },
+          "is_test_account": {
+            "null_count": 0,
+            "population": 426,
+            "null_rate": 0.0
+          },
+          "order_amount": {
+            "null_count": 0,
+            "population": 387,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 387,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 387,
+            "null_rate": 0.0
+          },
+          "paid_date": {
+            "null_count": 0,
+            "population": 387,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 426,
+        "expected_min_rows": 426,
+        "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_traffic": {
+        "actual_rows": 150,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "sessions": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          },
+          "category": {
+            "null_count": 0,
+            "population": 150,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 150,
+        "expected_min_rows": 150,
+        "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+        "passed": true
+      },
+      "fact_ad_spend": {
+        "actual_rows": 18,
+        "duplicate_rows": 0,
+        "null_checks": {
+          "ad_spend": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "channel_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          },
+          "region_id": {
+            "null_count": 0,
+            "population": 18,
+            "null_rate": 0.0
+          }
+        },
+        "refresh_status": "ready",
+        "logged_rows": 18,
+        "expected_min_rows": 18,
+        "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+        "passed": true
+      }
+    },
+    "reason_summary": "All requested daily partitions passed data quality checks.",
+    "evidence_id": "dq-2026-11-07"
+  },
+  "executive_summary": "观察到 AOV 较合格历史基线走低；electronics 是细分项中贡献最突出的项目，其客单价差异通过了显著性检验。该检验结论仅针对 electronics 的客单价差异，不代表整体变化的因果解释。\n监控基线（同星期中位数）为 141.77 CNY [monitor-aov-2026-11-07]。\n贡献最高的细分项 electronics 变动 -30.45 CNY，占净变化 +92.28% [rank-aov-category-1-2026-11-07]。\nelectronics 的客单价检验（segment_aov，welch_t）原始 p = 1.7e-34，目标日样本 79 笔订单，历史合并样本 486 笔订单，校正阈值 0.003125 [rank-aov-category-1-2026-11-07]。历史日合并后，日间波动可能影响这一检验的 p 值。\nelectronics 的分组客单价由 362.63 元 变为 222.78 元 [rank-aov-category-1-2026-11-07]。",
+  "monitoring_baseline": 141.77210649566806,
+  "monitoring_baseline_evidence_id": "monitor-aov-2026-11-07",
+  "attribution_baseline": null,
+  "attribution_baseline_evidence_id": null,
+  "metric_decomposition": null,
+  "top_contributors": [
+    {
+      "dimension": "category",
+      "segment": "electronics",
+      "current_val": 45.47803617571059,
+      "baseline_val": 75.93278759155537,
+      "contribution_value": -30.45475141584477,
+      "contribution_pct": 0.9227951687250696,
+      "p_value": 1.7016027080880373e-34,
+      "test_method": "welch_t",
+      "is_significant": true,
+      "evidence_id": "rank-aov-category-1-2026-11-07"
+    },
+    {
+      "dimension": "category",
+      "segment": "home",
+      "current_val": 26.77002583979328,
+      "baseline_val": 29.47867298578199,
+      "contribution_value": -2.7086471459887087,
+      "contribution_pct": 0.08207344942565822,
+      "p_value": 0.3242679844729786,
+      "test_method": "welch_t",
+      "is_significant": false,
+      "evidence_id": "rank-aov-category-1-2026-11-07"
+    },
+    {
+      "dimension": "category",
+      "segment": "apparel",
+      "current_val": 18.397932816537466,
+      "baseline_val": 19.274019819043517,
+      "contribution_value": -0.876087002506048,
+      "contribution_pct": 0.026545902222495088,
+      "p_value": 0.4448526850430819,
+      "test_method": "welch_t",
+      "is_significant": false,
+      "evidence_id": "rank-aov-category-1-2026-11-07"
+    },
+    {
+      "dimension": "category",
+      "segment": "food",
+      "current_val": 4.764857881136951,
+      "baseline_val": 4.755708746230074,
+      "contribution_value": 0.00914913490687766,
+      "contribution_pct": -0.00027722365468686933,
+      "p_value": 0.903861549269547,
+      "test_method": "welch_t",
+      "is_significant": false,
+      "evidence_id": "rank-aov-category-1-2026-11-07"
+    },
+    {
+      "dimension": "category",
+      "segment": "beauty",
+      "current_val": 12.904392764857882,
+      "baseline_val": 11.876777251184834,
+      "contribution_value": 1.027615513673047,
+      "contribution_pct": -0.031137296718536184,
+      "p_value": 0.9787781825292986,
+      "test_method": "welch_t",
+      "is_significant": false,
+      "evidence_id": "rank-aov-category-1-2026-11-07"
+    }
+  ],
+  "confidence_level": "medium",
+  "evidence_list": [
+    {
+      "evidence_id": "dq-2026-11-07",
+      "step_id": 0,
+      "tool_name": "dq_gate",
+      "parameters": {
+        "tables": [
+          "fact_orders",
+          "fact_traffic",
+          "fact_ad_spend"
+        ]
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "data_date": "2026-11-07"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "rows",
+      "summary_metrics": {
+        "fact_orders.actual_rows": 426,
+        "fact_orders.logged_rows": 426,
+        "fact_orders.expected_min_rows": 426,
+        "fact_orders.duplicate_rows": 0,
+        "fact_traffic.actual_rows": 150,
+        "fact_traffic.logged_rows": 150,
+        "fact_traffic.expected_min_rows": 150,
+        "fact_traffic.duplicate_rows": 0,
+        "fact_ad_spend.actual_rows": 18,
+        "fact_ad_spend.logged_rows": 18,
+        "fact_ad_spend.expected_min_rows": 18,
+        "fact_ad_spend.duplicate_rows": 0,
+        "dq_passed": 1
+      },
+      "preview_rows": [
+        {
+          "target_date": "2026-11-07",
+          "as_of": "2026-11-07T23:59:59.999999+08:00",
+          "dq_passed": true,
+          "failed_checks": [],
+          "table_checks": {
+            "fact_orders": {
+              "actual_rows": 426,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "order_id": {
+                  "null_count": 0,
+                  "population": 426,
+                  "null_rate": 0.0
+                },
+                "order_status": {
+                  "null_count": 0,
+                  "population": 426,
+                  "null_rate": 0.0
+                },
+                "is_test_account": {
+                  "null_count": 0,
+                  "population": 426,
+                  "null_rate": 0.0
+                },
+                "order_amount": {
+                  "null_count": 0,
+                  "population": 387,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 387,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 387,
+                  "null_rate": 0.0
+                },
+                "paid_date": {
+                  "null_count": 0,
+                  "population": 387,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 426,
+              "expected_min_rows": 426,
+              "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_traffic": {
+              "actual_rows": 150,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "sessions": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                },
+                "category": {
+                  "null_count": 0,
+                  "population": 150,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 150,
+              "expected_min_rows": 150,
+              "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+              "passed": true
+            },
+            "fact_ad_spend": {
+              "actual_rows": 18,
+              "duplicate_rows": 0,
+              "null_checks": {
+                "ad_spend": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "channel_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                },
+                "region_id": {
+                  "null_count": 0,
+                  "population": 18,
+                  "null_rate": 0.0
+                }
+              },
+              "refresh_status": "ready",
+              "logged_rows": 18,
+              "expected_min_rows": 18,
+              "refresh_timestamp": "2026-11-07T23:00:00+08:00",
+              "passed": true
+            }
+          },
+          "reason_summary": "All requested daily partitions passed data quality checks.",
+          "evidence_id": "dq-2026-11-07"
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "dimension": "channel_id",
+        "metric": "aov",
+        "sample_sql": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)))\n        SELECT o.paid_date = CAST(? AS DATE) AS is_current, o.channel_id AS segment,\n               COUNT(o.order_amount), AVG(o.order_amount), VAR_SAMP(o.order_amount)\n        FROM fact_orders AS o \n        WHERE o.paid_date IN (SELECT metric_date FROM observation_dates)\n          AND o.order_status = 'paid' AND o.is_test_account = FALSE\n        GROUP BY is_current, segment",
+        "sample_bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26",
+          "2026-11-07"
+        ],
+        "variance_ddof": 1,
+        "significance_target": "segment_aov"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.channel_id, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.channel_id), denominator AS (SELECT o.paid_date AS metric_date, o.channel_id, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.channel_id)\n        SELECT metric_date, channel_id, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.valid_orders, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, channel_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -33.0027209157596,
+        "segment_count": 5,
+        "significance_target": "segment_aov",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "channel_id",
+          "segment": "paid_feed",
+          "current_val": 42.69250645994832,
+          "baseline_val": 60.32572167169324,
+          "contribution_value": -17.633215211744915,
+          "contribution_pct": 0.534295801147857,
+          "p_value": 9.329356492363694e-07,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+          "current_order_mean": 101.98765432098766,
+          "baseline_order_mean": 139.4581673306773,
+          "current_order_variance": 6161.279349743118,
+          "baseline_order_variance": 18262.035137615054,
+          "current_sample_n": 162,
+          "baseline_sample_n": 1004
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "paid_search",
+          "current_val": 18.23514211886305,
+          "baseline_val": 30.018957345971565,
+          "contribution_value": -11.783815227108516,
+          "contribution_pct": 0.35705586994439165,
+          "p_value": 3.746280174106126e-05,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+          "current_order_mean": 103.77941176470588,
+          "baseline_order_mean": 150.48380129589634,
+          "current_order_variance": 5118.353599648815,
+          "baseline_order_variance": 21396.163698072985,
+          "current_sample_n": 68,
+          "baseline_sample_n": 463
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "organic_search",
+          "current_val": 15.462532299741602,
+          "baseline_val": 18.56958207669108,
+          "contribution_value": -3.1070497769494794,
+          "contribution_pct": 0.09414526107954291,
+          "p_value": 0.006540680074733322,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+          "current_order_mean": 108.8,
+          "baseline_order_mean": 144.63087248322148,
+          "current_order_variance": 5297.6814814814825,
+          "baseline_order_variance": 21599.708403950015,
+          "current_sample_n": 55,
+          "baseline_sample_n": 298
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "direct_repeat",
+          "current_val": 11.87080103359173,
+          "baseline_val": 12.678155967255494,
+          "contribution_value": -0.8073549336637621,
+          "contribution_pct": 0.02446328397360202,
+          "p_value": 0.6778200676941196,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+          "current_order_mean": 120.89473684210526,
+          "baseline_order_mean": 127.93913043478261,
+          "current_order_variance": 8508.150782361306,
+          "baseline_order_variance": 13980.057414087714,
+          "current_sample_n": 38,
+          "baseline_sample_n": 230
+        },
+        {
+          "dimension": "channel_id",
+          "segment": "social_kol",
+          "current_val": 20.05426356589147,
+          "baseline_val": 19.725549332184404,
+          "contribution_value": 0.3287142337070696,
+          "contribution_pct": -0.009960216145393653,
+          "p_value": 0.1410079603295917,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-channel_id-1-2026-11-07",
+          "current_order_mean": 121.265625,
+          "baseline_order_mean": 140.43865030674846,
+          "current_order_variance": 6803.912450396826,
+          "baseline_order_variance": 20053.951609249638,
+          "current_sample_n": 64,
+          "baseline_sample_n": 326
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-aov-region_id-1-2026-11-07",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "dimension": "region_id",
+        "metric": "aov",
+        "sample_sql": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)))\n        SELECT o.paid_date = CAST(? AS DATE) AS is_current, o.region_id AS segment,\n               COUNT(o.order_amount), AVG(o.order_amount), VAR_SAMP(o.order_amount)\n        FROM fact_orders AS o \n        WHERE o.paid_date IN (SELECT metric_date FROM observation_dates)\n          AND o.order_status = 'paid' AND o.is_test_account = FALSE\n        GROUP BY is_current, segment",
+        "sample_bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26",
+          "2026-11-07"
+        ],
+        "variance_ddof": 1,
+        "significance_target": "segment_aov"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, o.region_id, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.region_id), denominator AS (SELECT o.paid_date AS metric_date, o.region_id, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, o.region_id)\n        SELECT metric_date, region_id, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.valid_orders, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, region_id)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -33.0027209157596,
+        "segment_count": 6,
+        "significance_target": "segment_aov",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 6
+      },
+      "preview_rows": [
+        {
+          "dimension": "region_id",
+          "segment": "north",
+          "current_val": 15.03359173126615,
+          "baseline_val": 26.074967686342095,
+          "contribution_value": -11.041375955075944,
+          "contribution_pct": 0.3345595650509961,
+          "p_value": 0.293504567035543,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 132.22727272727272,
+          "baseline_order_mean": 148.33333333333334,
+          "current_order_variance": 8063.76109936575,
+          "baseline_order_variance": 19663.85421785421,
+          "current_sample_n": 44,
+          "baseline_sample_n": 408
+        },
+        {
+          "dimension": "region_id",
+          "segment": "south",
+          "current_val": 20.286821705426355,
+          "baseline_val": 26.115898319689787,
+          "contribution_value": -5.829076614263433,
+          "contribution_pct": 0.17662412226986735,
+          "p_value": 5.8055019971046205e-05,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 98.1375,
+          "baseline_order_mean": 140.3125,
+          "current_order_variance": 4519.360601265822,
+          "baseline_order_variance": 21480.470562644994,
+          "current_sample_n": 80,
+          "baseline_sample_n": 432
+        },
+        {
+          "dimension": "region_id",
+          "segment": "southwest",
+          "current_val": 14.444444444444445,
+          "baseline_val": 20.08703145196036,
+          "contribution_value": -5.6425870075159175,
+          "contribution_pct": 0.17097338797969971,
+          "p_value": 0.023160425225102543,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 107.5,
+          "baseline_order_mean": 139.5868263473054,
+          "current_order_variance": 7131.627450980393,
+          "baseline_order_variance": 18824.795741849623,
+          "current_sample_n": 52,
+          "baseline_sample_n": 334
+        },
+        {
+          "dimension": "region_id",
+          "segment": "east",
+          "current_val": 28.925064599483203,
+          "baseline_val": 33.686342093925035,
+          "contribution_value": -4.761277494441829,
+          "contribution_pct": 0.14426924090880647,
+          "p_value": 0.001257864488964832,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 110.83168316831683,
+          "baseline_order_mean": 140.11827956989248,
+          "current_order_variance": 4904.001386138616,
+          "baseline_order_variance": 17891.716685006086,
+          "current_sample_n": 101,
+          "baseline_sample_n": 558
+        },
+        {
+          "dimension": "region_id",
+          "segment": "northwest",
+          "current_val": 12.439276485788113,
+          "baseline_val": 16.021111589831968,
+          "contribution_value": -3.581835104043855,
+          "contribution_pct": 0.10853150905910433,
+          "p_value": 0.000636345857247312,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 96.28,
+          "baseline_order_mean": 146.39763779527559,
+          "current_order_variance": 6252.409795918366,
+          "baseline_order_variance": 20112.398571473015,
+          "current_sample_n": 50,
+          "baseline_sample_n": 254
+        },
+        {
+          "dimension": "region_id",
+          "segment": "central",
+          "current_val": 17.186046511627907,
+          "baseline_val": 19.33261525204653,
+          "contribution_value": -2.146568740418625,
+          "contribution_pct": 0.06504217473152603,
+          "p_value": 0.09517551941044372,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-region_id-1-2026-11-07",
+          "current_order_mean": 110.85,
+          "baseline_order_mean": 133.94328358208955,
+          "current_order_variance": 8187.519491525423,
+          "baseline_order_variance": 17340.856055054075,
+          "current_sample_n": 60,
+          "baseline_sample_n": 335
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-aov-category-1-2026-11-07",
+      "step_id": 1,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "dimension": "category",
+        "metric": "aov",
+        "sample_sql": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)))\n        SELECT o.paid_date = CAST(? AS DATE) AS is_current, p.category AS segment,\n               COUNT(o.order_amount), AVG(o.order_amount), VAR_SAMP(o.order_amount)\n        FROM fact_orders AS o JOIN dim_product AS p USING (sku_id)\n        WHERE o.paid_date IN (SELECT metric_date FROM observation_dates)\n          AND o.order_status = 'paid' AND o.is_test_account = FALSE\n        GROUP BY is_current, segment",
+        "sample_bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26",
+          "2026-11-07"
+        ],
+        "variance_ddof": 1,
+        "significance_target": "segment_aov"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, product.category, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category), denominator AS (SELECT o.paid_date AS metric_date, product.category, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category)\n        SELECT metric_date, category, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.valid_orders, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, category)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -33.0027209157596,
+        "segment_count": 5,
+        "significance_target": "segment_aov",
+        "planned_test_count": 16,
+        "tested_family_size": 16,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.003125,
+        "local_test_count": 5
+      },
+      "preview_rows": [
+        {
+          "dimension": "category",
+          "segment": "electronics",
+          "current_val": 45.47803617571059,
+          "baseline_val": 75.93278759155537,
+          "contribution_value": -30.45475141584477,
+          "contribution_pct": 0.9227951687250696,
+          "p_value": 1.7016027080880373e-34,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-category-1-2026-11-07",
+          "current_order_mean": 222.78481012658227,
+          "baseline_order_mean": 362.63374485596705,
+          "current_order_variance": 4089.5813047711763,
+          "baseline_order_variance": 18749.337745534765,
+          "current_sample_n": 79,
+          "baseline_sample_n": 486
+        },
+        {
+          "dimension": "category",
+          "segment": "home",
+          "current_val": 26.77002583979328,
+          "baseline_val": 29.47867298578199,
+          "contribution_value": -2.7086471459887087,
+          "contribution_pct": 0.08207344942565822,
+          "p_value": 0.3242679844729786,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-1-2026-11-07",
+          "current_order_mean": 124.81927710843374,
+          "baseline_order_mean": 130.82217973231357,
+          "current_order_variance": 2562.1498677637373,
+          "baseline_order_variance": 3086.4568251247256,
+          "current_sample_n": 83,
+          "baseline_sample_n": 523
+        },
+        {
+          "dimension": "category",
+          "segment": "apparel",
+          "current_val": 18.397932816537466,
+          "baseline_val": 19.274019819043517,
+          "contribution_value": -0.876087002506048,
+          "contribution_pct": 0.026545902222495088,
+          "p_value": 0.4448526850430819,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-1-2026-11-07",
+          "current_order_mean": 91.28205128205128,
+          "baseline_order_mean": 94.77754237288136,
+          "current_order_variance": 1406.1272061272061,
+          "baseline_order_variance": 1294.1648449026586,
+          "current_sample_n": 78,
+          "baseline_sample_n": 472
+        },
+        {
+          "dimension": "category",
+          "segment": "food",
+          "current_val": 4.764857881136951,
+          "baseline_val": 4.755708746230074,
+          "contribution_value": 0.00914913490687766,
+          "contribution_pct": -0.00027722365468686933,
+          "p_value": 0.903861549269547,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-1-2026-11-07",
+          "current_order_mean": 26.72463768115942,
+          "baseline_order_mean": 26.921951219512195,
+          "current_order_variance": 159.64364876385343,
+          "baseline_order_variance": 139.3239668435804,
+          "current_sample_n": 69,
+          "baseline_sample_n": 410
+        },
+        {
+          "dimension": "category",
+          "segment": "beauty",
+          "current_val": 12.904392764857882,
+          "baseline_val": 11.876777251184834,
+          "contribution_value": 1.027615513673047,
+          "contribution_pct": -0.031137296718536184,
+          "p_value": 0.9787781825292986,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-1-2026-11-07",
+          "current_order_mean": 64.02564102564102,
+          "baseline_order_mean": 64.10697674418604,
+          "current_order_variance": 624.9084249084249,
+          "baseline_order_variance": 555.7414430530714,
+          "current_sample_n": 78,
+          "baseline_sample_n": 430
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "dimension-scan-1-2026-11-07",
+      "step_id": 1,
+      "tool_name": "dimension_scan",
+      "parameters": {
+        "metric": "aov",
+        "ranking_ids": [
+          "rank-aov-channel_id-1-2026-11-07",
+          "rank-aov-region_id-1-2026-11-07",
+          "rank-aov-category-1-2026-11-07"
+        ],
+        "traffic_targets": []
+      },
+      "sql_query": null,
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "focus_evidence_id": "rank-aov-category-1-2026-11-07",
+        "focus_dimension": "category",
+        "focus_segment": "electronics",
+        "selection_score": 26.44216180951066,
+        "planned_test_count": 16,
+        "adjusted_alpha": 0.003125,
+        "min_traffic_relative_change": null
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "rank-aov-category-2-2026-11-07",
+      "step_id": 2,
+      "tool_name": "dimension_contribution",
+      "parameters": {
+        "bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "dimension": "category",
+        "metric": "aov",
+        "sample_sql": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)))\n        SELECT o.paid_date = CAST(? AS DATE) AS is_current, p.category AS segment,\n               COUNT(o.order_amount), AVG(o.order_amount), VAR_SAMP(o.order_amount)\n        FROM fact_orders AS o JOIN dim_product AS p USING (sku_id)\n        WHERE o.paid_date IN (SELECT metric_date FROM observation_dates)\n          AND o.order_status = 'paid' AND o.is_test_account = FALSE\n        GROUP BY is_current, segment",
+        "sample_bindings": [
+          "2026-11-07",
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26",
+          "2026-11-07"
+        ],
+        "variance_ddof": 1,
+        "significance_target": "segment_aov"
+      },
+      "sql_query": "WITH observation_dates(metric_date) AS (VALUES (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE)), (CAST(? AS DATE))), numerator AS (SELECT o.paid_date AS metric_date, product.category, SUM(o.order_amount) AS valid_gmv FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category), denominator AS (SELECT o.paid_date AS metric_date, product.category, COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o JOIN dim_product AS product ON o.sku_id = product.sku_id WHERE o.paid_date IN (SELECT metric_date FROM observation_dates) AND o.order_status = 'paid' AND o.is_test_account = FALSE GROUP BY o.paid_date, product.category)\n        SELECT metric_date, category, COALESCE(numerator.valid_gmv, 0),\n               COALESCE(denominator.valid_orders, 0), 0\n        FROM numerator FULL JOIN denominator USING (metric_date, category)",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "total_delta": -33.0027209157596,
+        "segment_count": 5,
+        "significance_target": "segment_aov",
+        "planned_test_count": 5,
+        "tested_family_size": 5,
+        "multiple_testing_policy": "bonferroni",
+        "adjusted_alpha": 0.01
+      },
+      "preview_rows": [
+        {
+          "dimension": "category",
+          "segment": "electronics",
+          "current_val": 45.47803617571059,
+          "baseline_val": 75.93278759155537,
+          "contribution_value": -30.45475141584477,
+          "contribution_pct": 0.9227951687250696,
+          "p_value": 1.7016027080880373e-34,
+          "test_method": "welch_t",
+          "is_significant": true,
+          "evidence_id": "rank-aov-category-2-2026-11-07",
+          "current_order_mean": 222.78481012658227,
+          "baseline_order_mean": 362.63374485596705,
+          "current_order_variance": 4089.5813047711763,
+          "baseline_order_variance": 18749.337745534765,
+          "current_sample_n": 79,
+          "baseline_sample_n": 486
+        },
+        {
+          "dimension": "category",
+          "segment": "home",
+          "current_val": 26.77002583979328,
+          "baseline_val": 29.47867298578199,
+          "contribution_value": -2.7086471459887087,
+          "contribution_pct": 0.08207344942565822,
+          "p_value": 0.3242679844729786,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-2-2026-11-07",
+          "current_order_mean": 124.81927710843374,
+          "baseline_order_mean": 130.82217973231357,
+          "current_order_variance": 2562.1498677637373,
+          "baseline_order_variance": 3086.4568251247256,
+          "current_sample_n": 83,
+          "baseline_sample_n": 523
+        },
+        {
+          "dimension": "category",
+          "segment": "apparel",
+          "current_val": 18.397932816537466,
+          "baseline_val": 19.274019819043517,
+          "contribution_value": -0.876087002506048,
+          "contribution_pct": 0.026545902222495088,
+          "p_value": 0.4448526850430819,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-2-2026-11-07",
+          "current_order_mean": 91.28205128205128,
+          "baseline_order_mean": 94.77754237288136,
+          "current_order_variance": 1406.1272061272061,
+          "baseline_order_variance": 1294.1648449026586,
+          "current_sample_n": 78,
+          "baseline_sample_n": 472
+        },
+        {
+          "dimension": "category",
+          "segment": "food",
+          "current_val": 4.764857881136951,
+          "baseline_val": 4.755708746230074,
+          "contribution_value": 0.00914913490687766,
+          "contribution_pct": -0.00027722365468686933,
+          "p_value": 0.903861549269547,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-2-2026-11-07",
+          "current_order_mean": 26.72463768115942,
+          "baseline_order_mean": 26.921951219512195,
+          "current_order_variance": 159.64364876385343,
+          "baseline_order_variance": 139.3239668435804,
+          "current_sample_n": 69,
+          "baseline_sample_n": 410
+        },
+        {
+          "dimension": "category",
+          "segment": "beauty",
+          "current_val": 12.904392764857882,
+          "baseline_val": 11.876777251184834,
+          "contribution_value": 1.027615513673047,
+          "contribution_pct": -0.031137296718536184,
+          "p_value": 0.9787781825292986,
+          "test_method": "welch_t",
+          "is_significant": false,
+          "evidence_id": "rank-aov-category-2-2026-11-07",
+          "current_order_mean": 64.02564102564102,
+          "baseline_order_mean": 64.10697674418604,
+          "current_order_variance": 624.9084249084249,
+          "baseline_order_variance": 555.7414430530714,
+          "current_sample_n": 78,
+          "baseline_sample_n": 430
+        }
+      ],
+      "execution_status": "success",
+      "error_message": null
+    },
+    {
+      "evidence_id": "monitor-aov-2026-11-07",
+      "step_id": 0,
+      "tool_name": "monitoring_baseline",
+      "parameters": {
+        "metric": "aov",
+        "bindings_per_day": 2,
+        "method": "same_weekday_median"
+      },
+      "sql_query": "SELECT valid_gmv / NULLIF(valid_orders, 0) FROM (SELECT COALESCE(SUM(o.order_amount), 0) AS valid_gmv FROM fact_orders AS o  WHERE o.paid_date = ? AND o.order_status = 'paid' AND o.is_test_account = FALSE) AS valid_gmv_daily CROSS JOIN (SELECT COUNT(DISTINCT o.order_id) AS valid_orders FROM fact_orders AS o  WHERE o.paid_date = ? AND o.order_status = 'paid' AND o.is_test_account = FALSE) AS valid_orders_daily",
+      "filters_applied": {
+        "valid_order": "o.order_status = 'paid' AND o.is_test_account = FALSE"
+      },
+      "comparison_window": {
+        "target_date": "2026-11-07",
+        "baseline_dates": [
+          "2026-10-31",
+          "2026-10-24",
+          "2026-10-17",
+          "2026-10-10",
+          "2026-10-03",
+          "2026-09-26"
+        ],
+        "as_of": "2026-11-07T23:59:59.999999+08:00"
+      },
+      "unit": "CNY",
+      "summary_metrics": {
+        "monitoring_baseline": 141.77210649566806,
+        "current_value": 108.31524547803618,
+        "robust_z_score": -30.558729356065623,
+        "delta_pct": -0.23599043454047977
+      },
+      "preview_rows": [],
+      "execution_status": "success",
+      "error_message": null
+    }
+  ],
+  "unverified_hypotheses": [
+    "electronics 的商品组合、定价或促销变化可能与其客单价差异有关；可核查相关商品构成及价格、促销策略。",
+    "付费渠道的预算或投放状态变化可能影响整体 AOV；可核查付费渠道的预算和投放状态。"
+  ],
+  "validation_passed": true
+}

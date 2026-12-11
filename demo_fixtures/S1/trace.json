@@ -1,0 +1,77 @@
+{
+  "started_at": "2026-12-10T19:28:49.867718+08:00",
+  "elapsed_seconds": 14.734966333024204,
+  "request_id": "monitor-gmv-2026-10-20",
+  "target_date": "2026-10-20",
+  "trigger_source": "auto_monitor",
+  "metric_name": "gmv",
+  "model": "gpt-6-luna",
+  "status": "completed",
+  "validation_passed": true,
+  "sql_retry_count": 0,
+  "format_retry_count": 0,
+  "tool_calls": [
+    {
+      "step_id": 0,
+      "evidence_id": "dq-2026-10-20",
+      "tool_name": "dq_gate",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "shapley-1-2026-10-20",
+      "tool_name": "gmv_shapley",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "rank-gmv-channel_id-2-2026-10-20",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "rank-gmv-region_id-2-2026-10-20",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "rank-gmv-category-2-2026-10-20",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "dimension-scan-2-2026-10-20",
+      "tool_name": "dimension_scan",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 3,
+      "evidence_id": "ad-spend-3-2026-10-20",
+      "tool_name": "safe_sql",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 0,
+      "evidence_id": "monitor-gmv-2026-10-20",
+      "tool_name": "monitoring_baseline",
+      "execution_status": "success",
+      "is_retry": false
+    }
+  ],
+  "llm_call_count": 5,
+  "usage_reported_call_count": 5,
+  "prompt_tokens": 7612,
+  "completion_tokens": 969,
+  "total_tokens": 8581,
+  "fallback_used": false
+}

@@ -1,0 +1,70 @@
+{
+  "started_at": "2026-12-10T19:29:06.260297+08:00",
+  "elapsed_seconds": 10.485218499787152,
+  "request_id": "manual-cvr-2026-10-28",
+  "target_date": "2026-10-28",
+  "trigger_source": "manual_query",
+  "metric_name": "cvr",
+  "model": "gpt-6-luna",
+  "status": "completed",
+  "validation_passed": true,
+  "sql_retry_count": 0,
+  "format_retry_count": 0,
+  "tool_calls": [
+    {
+      "step_id": 0,
+      "evidence_id": "dq-2026-10-28",
+      "tool_name": "dq_gate",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-cvr-channel_id-1-2026-10-28",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-cvr-region_id-1-2026-10-28",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "rank-cvr-category-1-2026-10-28",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 1,
+      "evidence_id": "dimension-scan-1-2026-10-28",
+      "tool_name": "dimension_scan",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 2,
+      "evidence_id": "rank-cvr-region_id-2-2026-10-28",
+      "tool_name": "dimension_contribution",
+      "execution_status": "success",
+      "is_retry": false
+    },
+    {
+      "step_id": 0,
+      "evidence_id": "monitor-cvr-2026-10-28",
+      "tool_name": "monitoring_baseline",
+      "execution_status": "success",
+      "is_retry": false
+    }
+  ],
+  "llm_call_count": 4,
+  "usage_reported_call_count": 4,
+  "prompt_tokens": 5668,
+  "completion_tokens": 773,
+  "total_tokens": 6441,
+  "fallback_used": false
+}
